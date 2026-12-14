@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Parha – paras haku Varsinais-Suomen sote-palveluihin</title>
+<meta name="description" content="Löydä Varsinais-Suomen sosiaali- ja terveyspalvelujen oikea numero, aukioloajat ja lähin toimipiste. Riippumaton demo, ei hyvinvointialueen virallinen palvelu.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+ <div class="w">
+  <div class="bar"><a class="logo" href="./" aria-label="Parha, etusivu"><img src="logo.svg" alt="" width="58" height="58"><span class="wm" aria-hidden="true"><span class="l1">par</span><span class="l2">ha</span></span><span class="tag"><span data-i18n="tag1">paras haku</span><br><span data-i18n="tag2">sote-palveluihin</span></span></a><div class="bar-r"><div class="langs" id="langs" role="group" aria-label="Kieli / Språk / Language"></div><span data-i18n="indep">Riippumaton palvelu · ei hyvinvointialueen virallinen sivusto</span></div></div>
+  <h1 data-i18n="h1">Mitä palvelua etsit?</h1>
+  <p class="l" data-i18n="lead">Kirjoita omin sanoin, valitse alta tai liitä saamasi tekstiviesti. Lisää sijainti, niin lähimmät näkyvät ensin.</p>
+  <form class="sb" id="f" role="search">
+   <input id="q" type="search" autocomplete="off" placeholder="Mitä etsit? Esim. hammaslääkäri" aria-label="Hae palvelua" aria-controls="res">
+   <input id="loc" type="text" autocomplete="postal-code" placeholder="Postinumero tai paikkakunta" aria-label="Sijainti: postinumero tai paikkakunta">
+  </form>
+  <div class="where" id="where" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <div class="urg"><span><span data-i18n="u112">Hätätilanteessa</span> <a href="tel:112"><strong>112</strong></a></span><span><span data-i18n="u116">Päivystysapu</span> <a href="tel:116117"><strong>116117</strong></a> <span data-i18n="u24">(24/7)</span></span><span><span data-i18n="utyks">Tyksin vaihde</span> <a href="tel:+35823130000"><strong>02 313 0000</strong></a></span></div>
+ </div>
+</header>
+<main class="w" aria-live="polite">
+ <p class="meta" id="meta" data-i18n="loading">Ladataan palvelutietoja…</p>
+ <div id="ans"></div>
+ <div class="res" id="res"></div>
+ <div class="btns"><button class="more" id="more" hidden>Näytä lisää tuloksia</button><button class="more alt" id="wide" hidden></button></div>
+ <div id="res2"></div>
+</main>
+<footer>
+ <div class="w">
+  <p><span data-i18n="foot1"></span> <span id="upd"></span> <span data-i18n="foot2"></span></p>
+  <p><span data-i18n="foot3"></span> <a href="tilasto.html" data-i18n="stats">Julkinen tilasto</a> · <span data-i18n="geo"></span></p>
+ </div>
+</footer>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

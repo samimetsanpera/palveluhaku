@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="robots" content="noindex">
+<title>Parha – ylläpito</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+ <div class="w">
+  <div class="bar"><a class="logo" href="./" aria-label="Parha, etusivu"><img src="logo.svg" alt="" width="58" height="58"><span class="wm" aria-hidden="true"><span class="l1">par</span><span class="l2">ha</span></span><span class="tag">ylläpito<br>yksityinen tilasto</span></a><span id="who"></span></div>
+ </div>
+</header>
+<main class="w">
+ <section id="login" hidden>
+  <h1 class="adm-h">Kirjaudu</h1>
+  <p class="meta">Saat sähköpostiisi kirjautumislinkin. Tilastot näkyvät vain ylläpitäjäksi merkityille osoitteille.</p>
+  <form id="lf" class="adm-form"><input id="em" type="email" required autocomplete="email" placeholder="sähköposti@esimerkki.fi" aria-label="Sähköposti"><button class="more" type="submit">Lähetä linkki</button></form>
+  <p class="meta" id="lmsg"></p>
+ </section>
+ <section id="dash" hidden>
+  <div class="adm-bar"><label>Ajanjakso <select id="days"><option value="1">24 h</option><option value="7">7 päivää</option><option value="30" selected>30 päivää</option><option value="90">90 päivää</option><option value="365">vuosi</option></select></label><button class="more alt" id="refresh" type="button">Päivitä</button><button class="more alt" id="logout" type="button">Kirjaudu ulos</button></div>
+  <p class="meta" id="gen"></p>
+  <div class="kpis" id="kpis"></div>
+  <h2>Päivittäin</h2>
+  <div class="scroll"><table class="t" id="funnel"></table></div>
+  <h2>Hakusanat</h2>
+  <div class="scroll"><table class="t" id="top"></table></div>
+  <h2>Haut ilman tulosta</h2>
+  <div class="scroll"><table class="t" id="failed"></table></div>
+  <h2>Näytetyt vastauskortit</h2>
+  <div class="scroll"><table class="t" id="answers"></table></div>
+  <h2>Toimipisteet, joihin soitettiin tai joita avattiin</h2>
+  <div class="scroll"><table class="t" id="units"></table></div>
+  <h2>Sijainnit</h2>
+  <div class="scroll"><table class="t" id="locs"></table></div>
+  <h2>Viimeisimmät tapahtumat</h2>
+  <div class="scroll"><table class="t" id="recent"></table></div>
+  <h2>Muutokset toimipistetiedoissa</h2>
+  <div class="scroll"><table class="t" id="changes"></table></div>
+ </section>
+ <p class="meta" id="err"></p>
+</main>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

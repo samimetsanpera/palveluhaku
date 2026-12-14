@@ -1,0 +1,48 @@
+"use strict";
+(() => {
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf=n=>Number(n||0).toLocaleString("fi-FI");
+const dt=s=>s?new Date(s).toLocaleString("fi-FI",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+const C=window.PH_CONFIG||{};
+if(!C.supabaseUrl||!C.supabaseAnonKey){$("err").textContent="Supabase-asetukset puuttuvat (config.js).";return;}
+const H=t=>({"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+(t||C.supabaseAnonKey)});
+
+// kirjautumislinkistä palatessa token on osoitteen #-osassa
+const hp=new URLSearchParams(location.hash.slice(1));
+if(hp.get("access_token")){try{sessionStorage.setItem("ph-admin",JSON.stringify({t:hp.get("access_token"),exp:Date.now()+1000*(+hp.get("expires_in")||3600)}));}catch(e){}history.replaceState(null,"",location.pathname);}
+if(hp.get("error_description"))$("err").textContent=hp.get("error_description");
+let S=null;try{S=JSON.parse(sessionStorage.getItem("ph-admin")||"null");}catch(e){}
+if(S&&S.exp<Date.now()){S=null;sessionStorage.removeItem("ph-admin");}
+
+if(!S){$("login").hidden=false;}else{$("dash").hidden=false;load();}
+
+$("lf").addEventListener("submit",async e=>{e.preventDefault();$("lmsg").textContent="Lähetetään…";
+ const redirect=location.origin+location.pathname;
+ try{const r=await fetch(C.supabaseUrl+"/auth/v1/otp?redirect_to="+encodeURIComponent(redirect),{method:"POST",headers:H(),body:JSON.stringify({email:$("em").value.trim(),create_user:true})});
+  $("lmsg").textContent=r.ok?"Linkki lähetetty. Avaa se tällä samalla laitteella.":"Lähetys epäonnistui ("+r.status+"). Yritä hetken päästä uudelleen.";}
+ catch(e){$("lmsg").textContent="Lähetys epäonnistui.";}});
+$("logout").addEventListener("click",()=>{sessionStorage.removeItem("ph-admin");fetch(C.supabaseUrl+"/auth/v1/logout",{method:"POST",headers:H(S&&S.t)}).catch(()=>{});location.reload();});
+$("refresh").addEventListener("click",load);$("days").addEventListener("change",load);
+
+const tbl=(id,cols,rows)=>{$(id).innerHTML=rows.length?`<tr>${cols.map(c=>`<th>${esc(c[0])}</th>`).join("")}</tr>`+rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(c[1](r))}</td>`).join("")}</tr>`).join(""):`<tr><td>Ei tietoja tältä ajalta.</td></tr>`;};
+async function load(){
+ $("err").textContent="";$("gen").textContent="Ladataan…";
+ try{const r=await fetch(C.supabaseUrl+"/rest/v1/rpc/admin_stats",{method:"POST",headers:H(S.t),body:JSON.stringify({days:+$("days").value})});
+  if(r.status==401||r.status==403){$("dash").hidden=true;$("login").hidden=false;$("err").textContent="Tällä tunnuksella ei ole oikeutta tilastoon, tai kirjautuminen on vanhentunut.";sessionStorage.removeItem("ph-admin");return;}
+  if(!r.ok)throw new Error(r.status);
+  const s=await r.json(),t=s.totals||{};
+  $("gen").textContent="Päivitetty "+dt(s.generated);
+  const pct=(a,b)=>b?Math.round(100*a/b)+" %":"–";
+  $("kpis").innerHTML=[[nf(t.searches),"hakua"],[nf(t.sessions),"käyttökertaa"],[pct(t.searches-t.no_result,t.searches),"hauista tuotti tuloksen"],[nf(t.calls)+" / "+nf(t.sms),"soittoa / tekstiviestiä"],[nf(t.maps),"karttaa avattu"],[nf(t.saves),"yhteystietoa tallennettu"],[nf(t.sms_pasted),"liitettyä tekstiviestiä"],[pct(t.mobile,t.searches),"hauista puhelimella"],[nf(t.swedish),"ruotsinkielistä hakua"],[(t.avg_latency_ms??"–")+" ms","haun keskimääräinen kesto"]]
+   .map(([b,l])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join("");
+  tbl("funnel",[["Päivä",r=>new Date(r.day).toLocaleDateString("fi-FI")],["Haut",r=>nf(r.searches)],["Onnistuneet",r=>nf(r.successful)],["Soitot",r=>nf(r.calls)],["Muut toiminnot",r=>nf(r.other_actions)],["Käyttökerrat",r=>nf(r.sessions)]],[...(s.funnel||[])].reverse());
+  tbl("top",[["Haku",r=>r.q],["Kertaa",r=>nf(r.n)],["Onnistui",r=>r.ok_pct+" %"]],s.top_queries||[]);
+  tbl("failed",[["Haku",r=>r.q],["Kertaa",r=>nf(r.n)],["Viimeksi",r=>dt(r.last)]],s.failed_queries||[]);
+  tbl("answers",[["Vastauskortti",r=>r.answer],["Näytetty",r=>nf(r.n)]],s.answers||[]);
+  tbl("units",[["Toimipiste",r=>r.unit],["Soitot",r=>nf(r.calls)],["Kartta",r=>nf(r.maps)],["Tallennus",r=>nf(r.saves)],["Yhteensä",r=>nf(r.total)]],s.top_units||[]);
+  tbl("locs",[["Sijainti",r=>r.location],["Hakuja",r=>nf(r.n)]],s.locations||[]);
+  tbl("recent",[["Aika",r=>dt(r.created_at)],["Istunto",r=>r.session],["Tapahtuma",r=>r.event],["Haku",r=>r.query||""],["Sijainti",r=>r.location||""],["Tuloksia",r=>r.result_count??""],["Vastaus",r=>(r.answers||[]).join(", ")],["Kohde",r=>r.unit||""],["Laite",r=>r.device||""]],s.recent||[]);
+  tbl("changes",[["Aika",r=>dt(r.changed_at)],["Toimipiste",r=>r.name],["Muutos",r=>({added:"lisätty",updated:"muuttunut",removed:"poistettu"})[r.change]||r.change],["Mitä muuttui",r=>Object.keys(r.diff||{}).join(", ")]],s.data_changes||[]);
+ }catch(e){$("gen").textContent="";$("err").textContent="Tilaston lataus epäonnistui.";}}
+})();
