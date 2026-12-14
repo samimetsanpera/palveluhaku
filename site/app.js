@@ -7,7 +7,7 @@ let LANG=(()=>{try{const s=localStorage.getItem("ph-lang");if(I18N[s])return s;}
 const T=(k,...a)=>{const v=I18N[LANG][k]??I18N.fi[k];return typeof v=="function"?v(...a):v;};
 const MUNI=["Aura","Kaarina","Kemiönsaari","Koski Tl","Kustavi","Laitila","Lieto","Loimaa","Marttila","Masku","Mynämäki","Naantali","Nousiainen","Oripää","Paimio","Parainen","Pyhäranta","Pöytyä","Raisio","Rusko","Salo","Sauvo","Somero","Taivassalo","Turku","Uusikaupunki","Vehmaa"];
 const MSTEM={"Turku":["turku","turun","turus","turkuun","abo"],"Salo":["salo"],"Raisio":["raisio","reso"],"Kaarina":["kaarina","kaarinas","kaarinan"],"Lieto":["lieto","liedo","lietoo","lundo"],"Naantali":["naantal","nadendal"],"Uusikaupunki":["uusikaup","uudenkaup","uudessakaup","uuteenkaup","nystad"],"Loimaa":["loimaa","loimaal"],"Parainen":["parainen","paraisi","paraist","pargas"],"Paimio":["paimio","paimios","pemar"],"Somero":["somero"],"Laitila":["laitila","letala"],"Mynämäki":["mynamaki","mynamaess","mynamaen","virmo"],"Masku":["masku","maskus","maskun","masko"],"Kemiönsaari":["kemionsaar","kimitoon","kimito"],"Koski Tl":["koski","koskel","kosken"],"Kustavi":["kustavi","gustavs"],"Marttila":["marttila"],"Nousiainen":["nousiai","nousiais","nousis"],"Oripää":["oripaa"],"Pyhäranta":["pyharan"],"Pöytyä":["poytya","poytyal","poytis"],"Rusko":["rusko","ruskol","ruskon"],"Sauvo":["sauvo","sagu"],"Taivassalo":["taivassalo","tovsala"],"Vehmaa":["vehmaa","vehmaal","vemo"],"Aura":["aura","auras","auran"]};
-const SYN=[
+const SYN=[["paloasema","palokunta","pelastusasema","pelastuslaitos","brandstation","fire"],
  ["rontgen","rtg","kuvantaminen","radiologia","xray","x-ray","rontgenkuvaus","kuvaus","kuvantamis"],
  ["terveysasema","terveyskeskus","terkkari","laakari","sote-keskus","terveysasemat","halsostation","halsocentral","lakare","resepti","reseptin","recept","doctor","gp","prescription"],
  ["hammashoitola","hammaslaakari","hammas","hampaat","hammashoito","suunterveydenhuolto","hammaslaakarin","tandlakare","tandvard","tandklinik","dentist","dental","teeth"],
@@ -200,11 +200,12 @@ function search(q){
 function phoneRows(r){
  return (r.ph||[]).map(p=>{const s=isSms(p.l);const h=esc(href(p.n,s));const ev=s?"sms_click":"call_click";
   return `<div class="pr"><div class="lb">${esc(p.l||T("phone"))}</div><div class="act"><a class="nb" href="${h}" data-ev="${ev}" data-unit="${esc(r.n)}">${esc(p.n)}</a><a class="go${s?" sms":""}" href="${h}" data-ev="${ev}" data-unit="${esc(r.n)}">${s?T("sms"):T("call")}</a></div></div>`;}).join("");}
+function unitUrl(r){if(/^https:\/\//.test(r.u))return r.u;if(/^ptv:/.test(r.u))return "";return r.s=="v"?SRC+r.u:TYKS+r.u;}
 function card(r){
  const st=r._st===undefined?status(r):r._st;
  const hrs=(r.h||"").split(" | ").filter(Boolean);
  const up=upcoming(r);
- const srcUrl=r.s=="t"?TYKS+r.u:SRC+r.u;
+ const srcUrl=unitUrl(r);
  const mapQ=(r.a||"").replace(/,\s*(Sisäänkäynti|\d+\.\s*krs|[A-Z]-osa|C-siipi).*$/i,"");
  return `<article class="c"><h3>${esc(r.n)}${r._d!=null?`<span class="km">${r._d<1?T("km1"):(r._d<10?r._d.toFixed(1).replace(".",",")+" km":Math.round(r._d)+" km")}</span>`:""}</h3>`
  +r._ms.map(m=>`<span class="mu">${esc(m)}</span>`).join("")
@@ -214,7 +215,7 @@ function card(r){
  +((r.ph||[]).length?`<div class="phs">${phoneRows(r)}</div>`:"")
  +(r.a?`<div class="ad">${esc(r.a)}</div>`:"")
  +((hrs.length>3||r.d||r.e||(r.x||[]).length)?`<details><summary>${T("details")}</summary>${hrs.length>3?`<p>${esc(hrs.join(" · "))}</p>`:""}${(r.x||[]).length?`<p>${T("excAll")}: ${esc(r.x.map(x=>x[0]+(x[1]?"–"+x[1]:"")+" "+(x[2]?x[2]+" ":"")+(x[3]=="C"?T("closedW"):x[3])).join("; "))}</p>`:""}${r.d?`<p>${esc(r.d)}…</p>`:""}${r.e?`<p><a href="mailto:${esc(r.e)}" data-ev="email_click" data-unit="${esc(r.n)}">${esc(r.e)}</a></p>`:""}</details>`:"")
- +`<div class="lk"><a href="${esc(srcUrl)}" data-ev="source_click" data-unit="${esc(r.n)}">${T("open",r.s=="t"?"tyks.fi":"varha.fi")}</a>${mapQ?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQ)}" data-ev="map_click" data-unit="${esc(r.n)}">${T("map")}</a>`:""}${(r.ph||[]).length?`<button type="button" class="save" data-save="${esc(r.n)}" data-ev="save_click" data-unit="${esc(r.n)}">${T("save")}</button>`:""}</div></article>`;}
+ +`<div class="lk">${srcUrl?`<a href="${esc(srcUrl)}" data-ev="source_click" data-unit="${esc(r.n)}">${T("open",(()=>{try{return new URL(srcUrl).hostname.replace(/^www\./,"")}catch(e){return "lähde"}})())}</a>`:""}${mapQ?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQ)}" data-ev="map_click" data-unit="${esc(r.n)}">${T("map")}</a>`:""}${(r.ph||[]).length?`<button type="button" class="save" data-save="${esc(r.n)}" data-ev="save_click" data-unit="${esc(r.n)}">${T("save")}</button>`:""}</div></article>`;}
 
 /* vCard-tiedosto puhelimen yhteystietoihin */
 function vcard(r){
@@ -223,7 +224,7 @@ function vcard(r){
  (r.ph||[]).forEach((p,i)=>{const n=p.n.replace(/[^\d+]/g,"").replace(/^0/,"+358");L.push(`item${i+1}.TEL;TYPE=${isSms(p.l)?"CELL":"WORK,VOICE"}:${n}`);L.push(`item${i+1}.X-ABLabel:${e(p.l||"Puhelin")}`);});
  const m=(r.a||"").match(/^(.*?),\s*(\d{5}),?\s+([^,]+)/);
  if(m)L.push(`ADR;TYPE=WORK:;;${e(m[1])};${e(m[3].trim())};;${m[2]};Suomi`);
- L.push(`URL:${r.s=="t"?TYKS+r.u:SRC+r.u}`);
+ if(unitUrl(r))L.push(`URL:${unitUrl(r)}`);
  const note=[r.h?"Aukioloajat: "+r.h.split(" | ").join(", "):"","Tallennettu Palveluhausta "+new Date().toLocaleDateString("fi-FI")+". Tarkista ajantasaiset tiedot lähdesivulta."].filter(Boolean).join("\n");
  L.push(`NOTE:${e(note)}`,"END:VCARD");
  const blob=new Blob([L.join("\r\n")+"\r\n"],{type:"text/vcard;charset=utf-8"});
