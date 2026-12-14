@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Palveluhaun tilasto</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+ <div class="w">
+  <div class="bar"><b>Palveluhaku</b><span>Julkinen käyttötilasto</span></div>
+  <h1>Miten hakua käytetään</h1>
+  <p class="l">Luvut päivittyvät kymmenen minuutin välein. Onnistunut haku tarkoittaa hakua, josta tuli tuloksia tai valmis vastaus. Vahvistettu onnistuminen tarkoittaa, että haun jälkeen soitettiin, avattiin kartta tai lähdesivu tai tallennettiin yhteystiedot.</p>
+ </div>
+</header>
+<main class="w">
+ <p class="meta" id="st-meta">Ladataan tilastoa…</p>
+ <div class="kpis" id="kpis"></div>
+ <h2>Viimeiset 30 päivää</h2>
+ <p class="legend"><i class="lg-ok"></i>onnistuneet <i class="lg-all"></i>muut haut</p>
+ <div class="bars" id="days"></div>
+ <h2>Yleisimmät haut</h2>
+ <p class="legend">Näytetään vain hakusanat, joita on käyttänyt vähintään viisi eri käyttäjää.</p>
+ <table class="t" id="top"></table>
+ <h2>Haut, joihin ei löytynyt vastausta</h2>
+ <table class="t" id="un"></table>
+ <p><a href="./">Takaisin hakuun</a></p>
+</main>
+<footer><div class="w"><p>Riippumaton demo, ei Varsinais-Suomen hyvinvointialueen virallinen palvelu. Tilastossa ei ole nimiä, IP-osoitteita eikä tekstiviestien sisältöä.</p></div></footer>
+<script src="config.js"></script>
+<script src="stats.js"></script>
+</body>
+</html>

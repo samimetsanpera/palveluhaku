@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Palveluhaku – Varsinais-Suomen sote-palvelut</title>
+<meta name="description" content="Löydä Varsinais-Suomen sosiaali- ja terveyspalvelujen oikea numero, aukioloajat ja lähin toimipiste. Riippumaton demo, ei hyvinvointialueen virallinen palvelu.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+ <div class="w">
+  <div class="bar"><b>Palveluhaku</b><span>Riippumaton demo · ei hyvinvointialueen virallinen palvelu</span></div>
+  <h1>Mitä palvelua etsit?</h1>
+  <p class="l">Kirjoita omin sanoin, valitse alta tai liitä saamasi tekstiviesti. Lisää sijainti, niin lähimmät näkyvät ensin. Sök också på svenska.</p>
+  <form class="sb" id="f" role="search">
+   <input id="q" type="search" autocomplete="off" placeholder="Mitä etsit? Esim. hammaslääkäri" aria-label="Hae palvelua" aria-controls="res">
+   <input id="loc" type="text" autocomplete="postal-code" placeholder="Postinumero tai paikkakunta" aria-label="Sijainti: postinumero tai paikkakunta">
+  </form>
+  <div class="where" id="where" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <div class="urg"><span>Hätätilanteessa <a href="tel:112"><strong>112</strong></a></span><span>Päivystysapu <a href="tel:116117"><strong>116117</strong></a> (24/7)</span><span>Tyksin vaihde <a href="tel:+35823130000"><strong>02 313 0000</strong></a></span></div>
+ </div>
+</header>
+<main class="w" aria-live="polite">
+ <p class="meta" id="meta">Ladataan palvelutietoja…</p>
+ <div id="ans"></div>
+ <div class="res" id="res"></div>
+ <div class="btns"><button class="more" id="more" hidden>Näytä lisää tuloksia</button><button class="more alt" id="wide" hidden></button></div>
+ <div id="res2"></div>
+</main>
+<footer>
+ <div class="w">
+  <p>Riippumaton demo, ei Varsinais-Suomen hyvinvointialueen virallinen palvelu. Tiedot kerätään automaattisesti varha.fi:n ja tyks.fi:n julkisilta sivuilta. <span id="upd"></span> Tarkista tiedot aina tuloksen lähdelinkistä.</p>
+  <p>Hakuja tilastoidaan palvelun kehittämiseksi ilman nimiä, IP-osoitteita tai tekstiviestien sisältöä. <a href="tilasto.html">Julkinen tilasto</a> · <a href="https://github.com/samimetsanpera/palveluhaku">Lähdekoodi</a> · Paikkatiedot: GeoNames (CC BY 4.0)</p>
+ </div>
+</footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

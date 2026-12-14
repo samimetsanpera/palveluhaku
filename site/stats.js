@@ -1,0 +1,28 @@
+"use strict";
+(() => {
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf=n=>Number(n||0).toLocaleString("fi-FI");
+const pct=(a,b)=>b?Math.round(100*a/b)+" %":"–";
+const C=window.PH_CONFIG||{};
+if(!C.supabaseUrl||!C.supabaseAnonKey){$("st-meta").textContent="Tilastointia ei ole vielä otettu käyttöön.";return;}
+fetch(C.supabaseUrl+"/rest/v1/rpc/public_stats",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey},body:"{}"})
+.then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+.then(s=>{
+ const t=s.totals||{};
+ $("st-meta").textContent="Päivitetty "+new Date(s.updated).toLocaleString("fi-FI");
+ $("kpis").innerHTML=[
+  [nf(t.searches),"hakua yhteensä"],
+  [pct(t.successful,t.searches),`onnistuneita (${nf(t.successful)})`],
+  [pct(t.confirmed,t.searches),`vahvistettuja onnistumisia (${nf(t.confirmed)})`],
+  [nf(t.sessions),"käyttökertaa"]
+ ].map(([b,l])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join("");
+ const days=s.daily||[];const max=Math.max(1,...days.map(d=>d.searches));
+ $("days").innerHTML=days.length?days.map(d=>`<div class="bar-r"><span>${esc(new Date(d.day).toLocaleDateString("fi-FI",{day:"numeric",month:"numeric"}))}</span><span class="bar-t"><i data-w="${100*d.searches/max}"></i><i class="ok" data-w="${100*d.successful/max}"></i></span><span>${nf(d.searches)}</span></div>`).join(""):`<p class="meta">Ei vielä hakuja.</p>`;
+ for(const i of $("days").querySelectorAll("i[data-w]"))i.style.width=Math.min(100,+i.dataset.w)+"%";
+ const tbl=(rows,ok)=>rows.length?`<tr><th>Haku</th><th>Kertaa</th>${ok?"<th>Onnistui</th>":""}</tr>`+rows.map(r=>`<tr><td>${esc(r.q)}</td><td>${nf(r.n)}</td>${ok?`<td>${Math.round(100*r.ok)} %</td>`:""}</tr>`).join(""):`<tr><td>Ei vielä riittävästi hakuja.</td></tr>`;
+ $("top").innerHTML=tbl(s.top||[],true);
+ $("un").innerHTML=tbl(s.unanswered||[],false);
+})
+.catch(()=>{$("st-meta").textContent="Tilastoa ei saatu ladattua. Yritä hetken päästä uudelleen.";});
+})();
