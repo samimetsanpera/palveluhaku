@@ -8,21 +8,30 @@ const C=window.PH_CONFIG||{};
 if(!C.supabaseUrl||!C.supabaseAnonKey){$("err").textContent="Supabase-asetukset puuttuvat (config.js).";return;}
 const H=t=>({"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+(t||C.supabaseAnonKey)});
 
-// kirjautumislinkistä palatessa token on osoitteen #-osassa
+// kirjautumislinkistä palatessa token on osoitteen #-osassa. Istunto säilyy
+// tässä selaimessa (localStorage) ja uusitaan refresh-tokenilla, jotta uutta
+// sähköpostilinkkiä tarvitaan harvoin (Supabase lähettää vain muutaman viestin tunnissa).
+const KEY="ph-admin";
+const saveS=o=>{try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}};
 const hp=new URLSearchParams(location.hash.slice(1));
-if(hp.get("access_token")){try{sessionStorage.setItem("ph-admin",JSON.stringify({t:hp.get("access_token"),exp:Date.now()+1000*(+hp.get("expires_in")||3600)}));}catch(e){}history.replaceState(null,"",location.pathname);}
+if(hp.get("access_token")){saveS({t:hp.get("access_token"),r:hp.get("refresh_token")||"",exp:Date.now()+1000*(+hp.get("expires_in")||3600)});history.replaceState(null,"",location.pathname);}
 if(hp.get("error_description"))$("err").textContent=hp.get("error_description");
-let S=null;try{S=JSON.parse(sessionStorage.getItem("ph-admin")||"null");}catch(e){}
-if(S&&S.exp<Date.now()){S=null;sessionStorage.removeItem("ph-admin");}
-
-if(!S){$("login").hidden=false;}else{$("dash").hidden=false;load();}
+let S=null;try{S=JSON.parse(localStorage.getItem(KEY)||sessionStorage.getItem(KEY)||"null");}catch(e){}
+async function fresh(){
+ if(!S)return null;
+ if(S.exp-60000>Date.now())return S.t;
+ if(!S.r){S=null;localStorage.removeItem(KEY);return null;}
+ try{const r=await fetch(C.supabaseUrl+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:H(),body:JSON.stringify({refresh_token:S.r})});
+  if(!r.ok)throw 0;const j=await r.json();S={t:j.access_token,r:j.refresh_token,exp:Date.now()+1000*(+j.expires_in||3600)};saveS(S);return S.t;}
+ catch(e){S=null;localStorage.removeItem(KEY);return null;}}
+fresh().then(t=>{if(!t){$("login").hidden=false;}else{$("dash").hidden=false;load();}});
 
 $("lf").addEventListener("submit",async e=>{e.preventDefault();$("lmsg").textContent="Lähetetään…";
  const redirect=location.origin+location.pathname;
- try{const r=await fetch(C.supabaseUrl+"/auth/v1/otp?redirect_to="+encodeURIComponent(redirect),{method:"POST",headers:H(),body:JSON.stringify({email:$("em").value.trim(),create_user:true})});
-  $("lmsg").textContent=r.ok?"Linkki lähetetty. Avaa se tällä samalla laitteella.":"Lähetys epäonnistui ("+r.status+"). Yritä hetken päästä uudelleen.";}
+ try{const r=await fetch(C.supabaseUrl+"/auth/v1/otp?redirect_to="+encodeURIComponent(redirect),{method:"POST",headers:H(),body:JSON.stringify({email:$("em").value.trim(),create_user:false})});
+  $("lmsg").textContent=r.ok?"Linkki lähetetty. Avaa se tällä samalla laitteella.":r.status==429?"Kirjautumislinkkejä on lähetetty tällä tunnilla jo liikaa (Supabasen ilmaisversiossa 2 viestiä tunnissa). Tarkista, onko aiempi linkki jo sähköpostissasi, tai yritä tunnin päästä.":"Lähetys epäonnistui ("+r.status+"). Yritä hetken päästä uudelleen.";}
  catch(e){$("lmsg").textContent="Lähetys epäonnistui.";}});
-$("logout").addEventListener("click",()=>{sessionStorage.removeItem("ph-admin");fetch(C.supabaseUrl+"/auth/v1/logout",{method:"POST",headers:H(S&&S.t)}).catch(()=>{});location.reload();});
+$("logout").addEventListener("click",()=>{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);fetch(C.supabaseUrl+"/auth/v1/logout",{method:"POST",headers:H(S&&S.t)}).catch(()=>{});location.reload();});
 $("rf").addEventListener("submit",e=>{e.preventDefault();const v=$("rn").value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);if(!v)return;$("rn").value=v;$("rl").textContent=location.origin+location.pathname.replace(/admin\.html$/,"")+"?l="+v;$("rc").hidden=false;});
 $("rc").addEventListener("click",()=>{navigator.clipboard&&navigator.clipboard.writeText($("rl").textContent).then(()=>{$("rc").textContent="Kopioitu";setTimeout(()=>$("rc").textContent="Kopioi",1500);});});
 $("refresh").addEventListener("click",load);$("days").addEventListener("change",load);
@@ -30,8 +39,8 @@ $("refresh").addEventListener("click",load);$("days").addEventListener("change",
 const tbl=(id,cols,rows)=>{$(id).innerHTML=rows.length?`<tr>${cols.map(c=>`<th>${esc(c[0])}</th>`).join("")}</tr>`+rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(c[1](r))}</td>`).join("")}</tr>`).join(""):`<tr><td>Ei tietoja tältä ajalta.</td></tr>`;};
 async function load(){
  $("err").textContent="";$("gen").textContent="Ladataan…";
- try{const r=await fetch(C.supabaseUrl+"/rest/v1/rpc/admin_stats",{method:"POST",headers:H(S.t),body:JSON.stringify({days:+$("days").value})});
-  if(r.status==401||r.status==403){$("dash").hidden=true;$("login").hidden=false;$("err").textContent="Tällä tunnuksella ei ole oikeutta tilastoon, tai kirjautuminen on vanhentunut.";sessionStorage.removeItem("ph-admin");return;}
+ try{const tok=await fresh();if(!tok){$("dash").hidden=true;$("login").hidden=false;$("gen").textContent="";return;}const r=await fetch(C.supabaseUrl+"/rest/v1/rpc/admin_stats",{method:"POST",headers:H(tok),body:JSON.stringify({days:+$("days").value})});
+  if(r.status==401||r.status==403){$("dash").hidden=true;$("login").hidden=false;$("err").textContent="Tällä tunnuksella ei ole oikeutta tilastoon, tai kirjautuminen on vanhentunut.";localStorage.removeItem(KEY);return;}
   if(!r.ok)throw new Error(r.status);
   const s=await r.json(),t=s.totals||{};
   $("gen").textContent="Päivitetty "+dt(s.generated);
