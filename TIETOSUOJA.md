@@ -1,11 +1,15 @@
 # Tietosuoja
 
-Palveluhaku on riippumaton demo, ei Varsinais-Suomen hyvinvointialueen palvelu.
+Parha on riippumaton demo, ei Varsinais-Suomen hyvinvointialueen palvelu.
 
 **Mitä tallennetaan.** Palvelun kehittämiseksi tallennetaan nimettömiä
 käyttötapahtumia: hakusana (siistittynä), annettu sijainti (postinumero tai
 paikkakunta), tulosten määrä, näytetyt vastaukset sekä klikkaukset
-(soitto, kartta, lähdesivu, yhteystietojen tallennus). Jokaiselle
+(soitto, kartta, lähdesivu, yhteystietojen tallennus) sekä sivulle saapuminen.
+Jos sivulle tullaan jaetulla linkillä, jossa on tunniste (esim. `?l=esittely`),
+tallennetaan tunniste, ja viittaavasta sivustosta vain verkkotunnus
+(esim. teams.microsoft.com). Tunniste kertoo, minkä jaetun linkin kautta
+sivulle tultiin, ei sitä, kuka käyttäjä on. Jokaiselle
 selainistunnolle luodaan satunnainen tunniste, joka katoaa, kun välilehti
 suljetaan.
 

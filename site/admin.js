@@ -23,6 +23,8 @@ $("lf").addEventListener("submit",async e=>{e.preventDefault();$("lmsg").textCon
   $("lmsg").textContent=r.ok?"Linkki lähetetty. Avaa se tällä samalla laitteella.":"Lähetys epäonnistui ("+r.status+"). Yritä hetken päästä uudelleen.";}
  catch(e){$("lmsg").textContent="Lähetys epäonnistui.";}});
 $("logout").addEventListener("click",()=>{sessionStorage.removeItem("ph-admin");fetch(C.supabaseUrl+"/auth/v1/logout",{method:"POST",headers:H(S&&S.t)}).catch(()=>{});location.reload();});
+$("rf").addEventListener("submit",e=>{e.preventDefault();const v=$("rn").value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);if(!v)return;$("rn").value=v;$("rl").textContent=location.origin+location.pathname.replace(/admin\.html$/,"")+"?l="+v;$("rc").hidden=false;});
+$("rc").addEventListener("click",()=>{navigator.clipboard&&navigator.clipboard.writeText($("rl").textContent).then(()=>{$("rc").textContent="Kopioitu";setTimeout(()=>$("rc").textContent="Kopioi",1500);});});
 $("refresh").addEventListener("click",load);$("days").addEventListener("change",load);
 
 const tbl=(id,cols,rows)=>{$(id).innerHTML=rows.length?`<tr>${cols.map(c=>`<th>${esc(c[0])}</th>`).join("")}</tr>`+rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(c[1](r))}</td>`).join("")}</tr>`).join(""):`<tr><td>Ei tietoja tältä ajalta.</td></tr>`;};
@@ -34,15 +36,18 @@ async function load(){
   const s=await r.json(),t=s.totals||{};
   $("gen").textContent="Päivitetty "+dt(s.generated);
   const pct=(a,b)=>b?Math.round(100*a/b)+" %":"–";
-  $("kpis").innerHTML=[[nf(t.searches),"hakua"],[nf(t.sessions),"käyttökertaa"],[pct(t.searches-t.no_result,t.searches),"hauista tuotti tuloksen"],[nf(t.calls)+" / "+nf(t.sms),"soittoa / tekstiviestiä"],[nf(t.maps),"karttaa avattu"],[nf(t.saves),"yhteystietoa tallennettu"],[nf(t.sms_pasted),"liitettyä tekstiviestiä"],[pct(t.mobile,t.searches),"hauista puhelimella"],[nf(t.swedish),"ruotsinkielistä hakua"],[(t.avg_latency_ms??"–")+" ms","haun keskimääräinen kesto"]]
+  const v=s.visits||{};
+  $("kpis").innerHTML=[[nf(v.visits),"käyntiä"],[nf(t.searches),"hakua"],[nf(t.sessions),"käyttökertaa"],[pct(t.searches-t.no_result,t.searches),"hauista tuotti tuloksen"],[nf(t.calls)+" / "+nf(t.sms),"soittoa / tekstiviestiä"],[nf(t.maps),"karttaa avattu"],[nf(t.saves),"yhteystietoa tallennettu"],[nf(t.sms_pasted),"liitettyä tekstiviestiä"],[pct(t.mobile,t.searches),"hauista puhelimella"],[nf(t.swedish),"ruotsinkielistä hakua"],[(t.avg_latency_ms??"–")+" ms","haun keskimääräinen kesto"]]
    .map(([b,l])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join("");
+  tbl("refs",[["Linkki",r=>r.ref],["Käyntejä",r=>nf(r.sessions)],["Hakuja",r=>nf(r.searches)],["Toimintoja",r=>nf(r.actions)],["Ensimmäinen",r=>dt(r.first)],["Viimeisin",r=>dt(r.last)]],s.refs||[]);
+  tbl("referrers",[["Sivusto",r=>r.host],["Käyntejä",r=>nf(r.n)]],s.referrers||[]);
   tbl("funnel",[["Päivä",r=>new Date(r.day).toLocaleDateString("fi-FI")],["Haut",r=>nf(r.searches)],["Onnistuneet",r=>nf(r.successful)],["Soitot",r=>nf(r.calls)],["Muut toiminnot",r=>nf(r.other_actions)],["Käyttökerrat",r=>nf(r.sessions)]],[...(s.funnel||[])].reverse());
   tbl("top",[["Haku",r=>r.q],["Kertaa",r=>nf(r.n)],["Onnistui",r=>r.ok_pct+" %"]],s.top_queries||[]);
   tbl("failed",[["Haku",r=>r.q],["Kertaa",r=>nf(r.n)],["Viimeksi",r=>dt(r.last)]],s.failed_queries||[]);
   tbl("answers",[["Vastauskortti",r=>r.answer],["Näytetty",r=>nf(r.n)]],s.answers||[]);
   tbl("units",[["Toimipiste",r=>r.unit],["Soitot",r=>nf(r.calls)],["Kartta",r=>nf(r.maps)],["Tallennus",r=>nf(r.saves)],["Yhteensä",r=>nf(r.total)]],s.top_units||[]);
   tbl("locs",[["Sijainti",r=>r.location],["Hakuja",r=>nf(r.n)]],s.locations||[]);
-  tbl("recent",[["Aika",r=>dt(r.created_at)],["Istunto",r=>r.session],["Tapahtuma",r=>r.event],["Haku",r=>r.query||""],["Sijainti",r=>r.location||""],["Tuloksia",r=>r.result_count??""],["Vastaus",r=>(r.answers||[]).join(", ")],["Kohde",r=>r.unit||""],["Laite",r=>r.device||""]],s.recent||[]);
+  tbl("recent",[["Aika",r=>dt(r.created_at)],["Istunto",r=>r.session],["Tapahtuma",r=>r.event],["Linkki",r=>r.ref||""],["Haku",r=>r.query||""],["Sijainti",r=>r.location||""],["Tuloksia",r=>r.result_count??""],["Vastaus",r=>(r.answers||[]).join(", ")],["Kohde",r=>r.unit||""],["Laite",r=>r.device||""]],s.recent||[]);
   tbl("changes",[["Aika",r=>dt(r.changed_at)],["Toimipiste",r=>r.name],["Muutos",r=>({added:"lisätty",updated:"muuttunut",removed:"poistettu"})[r.change]||r.change],["Mitä muuttui",r=>Object.keys(r.diff||{}).join(", ")]],s.data_changes||[]);
  }catch(e){$("gen").textContent="";$("err").textContent="Tilaston lataus epäonnistui.";}}
 })();

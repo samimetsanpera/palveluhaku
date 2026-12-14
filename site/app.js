@@ -261,7 +261,7 @@ function run(keepShown,origin){
  if(origin=="chip"||origin=="answer"){if(innerWidth<760)$("meta").scrollIntoView({behavior:"smooth",block:"start"});}
  if(!keepShown){
   const answers=[...$("ans").querySelectorAll("h2")].map(h=>h.textContent).slice(0,5);
-  CUR={search_id:uuid(),q:sms?"[tekstiviesti] "+sms:(app?"[tekstiviesti ilman toimipistettä]":q),sms:!!(sms||app),loc:lbl,n:R.res.length,answers,ms,lang:LANG=="sv"||sv?"sv":"fi",origin};
+  CUR={search_id:uuid(),q:sms?"[tekstiviesti] "+sms:(app?"[tekstiviesti ilman toimipistettä]":q),sms:!!(sms||app),loc:lbl,n:R.res.length,answers,ms,lang:LANG!="fi"?LANG:(sv?"sv":"fi"),origin};
   queueSearch();
  }
 }
@@ -274,7 +274,9 @@ let SESSION;try{SESSION=sessionStorage.getItem("ph-s")||uuid();sessionStorage.se
 const DEVICE=MOBILE?"mobile":"desktop";
 let QUEUE=[],lastLogged="",sT,fT;
 function clean(q){return String(q).replace(/\d{6}[-+A-Ya-y]\d{3}[0-9A-Ya-y]/g,"[hetu]").replace(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/gi,"[email]").replace(/\d{6,}/g,"#").replace(/\s+/g," ").trim().slice(0,100);}
-function push(ev){if(!LOG_ON)return;QUEUE.push({session_id:SESSION,device:DEVICE,...ev});clearTimeout(fT);fT=setTimeout(flush,QUEUE.length>=10?0:4000);}
+let REF=null;try{const u=new URL(location.href),l=(u.searchParams.get("l")||"").toLowerCase();if(/^[a-z0-9-]{1,40}$/.test(l)){REF=l;sessionStorage.setItem("ph-ref",l);u.searchParams.delete("l");history.replaceState(null,"",u.pathname+u.search+u.hash);}else REF=sessionStorage.getItem("ph-ref");}catch(e){}
+function push(ev){if(!LOG_ON)return;QUEUE.push({session_id:SESSION,device:DEVICE,...(REF?{ref:REF}:{}),...ev});clearTimeout(fT);fT=setTimeout(flush,QUEUE.length>=10?0:4000);}
+try{if(LOG_ON&&!sessionStorage.getItem("ph-v")){sessionStorage.setItem("ph-v","1");let rh=null;try{const r=document.referrer&&new URL(document.referrer);if(r&&r.host!==location.host)rh=r.hostname.toLowerCase().slice(0,100);}catch(e){}push({event:"visit",referrer_host:rh,lang:LANG});}}catch(e){}
 function queueSearch(){clearTimeout(sT);const C=CUR;if(!C)return;
  sT=setTimeout(()=>{const key=C.q+"|"+C.loc;if(key==lastLogged||C.q.length<2)return;lastLogged=key;C.logged=true;
   push({event:"search",search_id:C.search_id,query:clean(C.q),location:C.loc,result_count:C.n,answers:C.answers,latency_ms:C.ms,lang:C.lang,sms:C.sms});

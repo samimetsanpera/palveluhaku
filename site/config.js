@@ -3,6 +3,6 @@
 // public_stats-funktioihin. ÄLÄ koskaan laita tähän service_role-avainta.
 // Jos arvot ovat tyhjiä, haku toimii normaalisti mutta mitään ei tilastoida.
 window.PH_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseUrl: "https://gtigksfnbkosejunektq.supabase.co",
+  supabaseAnonKey: "sb_publishable_-MT6xXbv23j1TnBiwML-Mg_UdRlEmKC"
 };
