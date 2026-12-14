@@ -16,6 +16,7 @@ const SYN=[["paloasema","palokunta","pelastusasema","pelastuslaitos","brandstati
  ["perheneuvola","familjeradgivning","familjeradgivningen"],
  ["potilasasiavastaava","potilasasiamies","sosiaaliasiavastaava","valitus","muistutus","patientombud"],
  ["mielenterveys","masennus","ahdistus","psykiatria","mielenterveyspalvelut","terapia","mentalvard","psykisk","mental","depression","anxiety"],
+ ["seksitauti","seksitaudit","sukupuolitauti","sukupuolitaudit","klamydia","tippuri","kuppa","kondylooma","sti","std","konssjukdom"],
  ["paihde","paihteet","alkoholi","huumeet","paihdepalvelut","missbruk"],
  ["kotihoito","kotipalvelu","vanhus","ikaihmiset","ikaantyneet","omaishoito","hemvard"],
  ["sosiaalipaivystys","kriisipaivystyspuhelin","kriisipaivystys","kriisi","socialjour","crisis"],
@@ -174,6 +175,8 @@ function intents(qf,here,exp){
  const pol=has(/(^|\b)(poliisi|polis|police)/);
  if(has(/(^|\b)(palokun|pelastus|tulipalo|paloasema|palotarkast|brandkar|raddning|fire)/)&&!has(/(^|\b)(sosiaali|kriisi)/))cards.push(`<div class="ans"><h2>${T("resqT")}</h2><p>${T("resqP")}</p><div class="big">${big(T("l112"),"112")}</div><small>${src("https://www.varha.fi/fi/palvelut/pelastuspalvelut",T("resqL1"))} · ${src("https://www.varha.fi/fi/palvelut/pelastuspalvelut/varsinais-suomen-pelastuslaitoksen-yhteystiedot",T("resqL2"))}</small></div>`);
  if(pol)cards.push(`<div class="ans"><h2>${T("polT")}</h2><p>${T("polP")}</p><div class="big">${big(T("l112"),"112")}</div><small>${src("https://poliisi.fi","poliisi.fi")}</small></div>`);
+ const mh=has(/(^|\b)(mielenterv|masennu|masentu|ahdistu|paniikki|psyki|paihde|paihtei|alkoholi|huume|riippuvuu|uupumu|burnout|psykisk|missbruk|depression|anxiety|mental)/)&&!has(/(^|\b)(lasten|nuorten|koulu|opiskelu|perheneuvol)/);
+ if(mh&&!cancel)cards.push(`<div class="ans"><h2>${T("mhT")}</h2><p>${T("mhP")}</p><div class="big">${big(T("mhL"),"02 313 4242")}</div><p>${T("mhH")}</p><p>${T("mhCrisis")}</p><small>${T("mhSrc")}</small></div>`);
  if(sos){const r=rec("Varsinais-Suomen sosiaali- ja kriisipäivystyspuhelin");if(r)cards.push(`<div class="ans red"><h2>${T("sosT")}</h2><p>${T("sosP")}</p>${recCard(r)}${S(SRC+r.u,"varha.fi, "+r.n)}</div>`);}
  if(rtg&&cancel)cards.push(`<div class="ans"><h2>${T("rtgCT")}</h2><p>${T("rtgCP")}</p><div class="big">${big(T("rtgCL"),"02 313 3633")}</div><p>${T("rtgCH")}</p><p>${T("rtgFee")}</p>${S(RTG,"tyks.fi, Röntgenin ajanvaraus")}</div>`);
  else if(rtg)cards.push(`<div class="ans"><h2>${T("rtgT")}</h2><p>${T("rtgP")}</p><div class="big">${big(T("rtgL"),"02 313 3633")}</div><p>${T("rtgH")}</p>${S(RTG,"tyks.fi, Röntgenin ajanvaraus")}</div>`);
@@ -224,6 +227,7 @@ function search(q){
    res.push([tot,r]);}
   res.sort((a,b)=>b[0]-a[0]||a[1].n.localeCompare(b[1].n,"fi"));
   if(res.length){const top=res[0][0];res=res.filter(x=>x[0]>=top*.45);}
+  {const seen=new Set();res=res.filter(x=>{const r=x[1]||x.r||x;const k=(r.n||"")+"|"+((r.ph&&r.ph[0]&&r.ph[0].n)||r.a||"");if(seen.has(k))return false;seen.add(k);return true;});}
   const inside=res.filter(x=>!x[1]._out);hidden=res.length-inside.length;if(inside.length)res=inside;else{hidden=0;if(here&&here.m&&res.length)noneIn=here.m;}
  }
  return {res:res.map(x=>x[1]),cards:intents(qf,here,ex.flat().map(x=>x[0])),here,hidden,noneIn};}
