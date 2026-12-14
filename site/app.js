@@ -140,7 +140,9 @@ function intents(qf,here,exp){
  const near=here?T("nearSuffix"):"";
  const S=(u,t)=>`<small>${T("source")}: ${src(u,t)}</small>`;
  if(urg)cards.push(`<div class="ans red"><h2>${T("urgT")}</h2><p>${T("urgP")}</p><div class="big">${big(T("l112"),"112")}${big(T("l116"),"116117")}${big(T("l16"),"02 313 1420")}</div><p>${T("urgSms")}</p>${S(PAIV,"tyks.fi, Päivystys")}</div>`);
- if(has(/(^|\b)(palokun|pelastus|tulipalo|paloasema|poliisi|ambulanssi|brandkar|polis|fire|police)/)&&!has(/(^|\b)(sosiaali|kriisi)/))cards.push(`<div class="ans red"><h2>${T("notSoteT")}</h2><p>${T("notSoteP")}</p><div class="big">${big(T("l112"),"112")}</div><small>${src("https://www.vspelastuslaitos.fi","vspelastuslaitos.fi")} · ${src("https://poliisi.fi","poliisi.fi")}</small></div>`);
+ const pol=has(/(^|\b)(poliisi|polis|police)/);
+ if(has(/(^|\b)(palokun|pelastus|tulipalo|paloasema|palotarkast|brandkar|raddning|fire)/)&&!has(/(^|\b)(sosiaali|kriisi)/))cards.push(`<div class="ans"><h2>${T("resqT")}</h2><p>${T("resqP")}</p><div class="big">${big(T("l112"),"112")}</div><small>${src("https://www.varha.fi/fi/palvelut/pelastuspalvelut",T("resqL1"))} · ${src("https://www.varha.fi/fi/palvelut/pelastuspalvelut/varsinais-suomen-pelastuslaitoksen-yhteystiedot",T("resqL2"))}</small></div>`);
+ if(pol)cards.push(`<div class="ans"><h2>${T("polT")}</h2><p>${T("polP")}</p><div class="big">${big(T("l112"),"112")}</div><small>${src("https://poliisi.fi","poliisi.fi")}</small></div>`);
  if(sos){const r=rec("Varsinais-Suomen sosiaali- ja kriisipäivystyspuhelin");if(r)cards.push(`<div class="ans red"><h2>${T("sosT")}</h2><p>${T("sosP")}</p>${recCard(r)}${S(SRC+r.u,"varha.fi, "+r.n)}</div>`);}
  if(rtg&&cancel)cards.push(`<div class="ans"><h2>${T("rtgCT")}</h2><p>${T("rtgCP")}</p><div class="big">${big(T("rtgCL"),"02 313 3633")}</div><p>${T("rtgCH")}</p><p>${T("rtgFee")}</p>${S(RTG,"tyks.fi, Röntgenin ajanvaraus")}</div>`);
  else if(rtg)cards.push(`<div class="ans"><h2>${T("rtgT")}</h2><p>${T("rtgP")}</p><div class="big">${big(T("rtgL"),"02 313 3633")}</div><p>${T("rtgH")}</p>${S(RTG,"tyks.fi, Röntgenin ajanvaraus")}</div>`);

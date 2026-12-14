@@ -5,8 +5,9 @@ window.PH_I18N = {
 fi: {
   locSetT:l=>`Sijainniksi asetettiin ${l}`, locSetP:"Mitä palvelua etsit? Valitse alta tai kirjoita hakukenttään.",
   tooShort:"Kirjoita vähintään kolme kirjainta.",
-  notSoteT:"Pelastuslaitos ja poliisi eivät ole sote-palveluja", notSoteP:"Hätätilanteessa soita 112. Muissa asioissa katso Varsinais-Suomen pelastuslaitoksen tai poliisin sivut.",
   spT:"Erikoissairaanhoito", spP:"Erikoislääkärin vastaanotolle, kuten Tyksin poliklinikoille, tarvitset yleensä lähetteen. Tyksin poliklinikoiden yhteystiedot eivät vielä ole tässä haussa, joten katso ne tyks.fi-sivuilta tai kysy omalta terveysasemaltasi.",
+  resqT:"Pelastuspalvelut", resqP:"Varsinais-Suomen pelastuslaitos on osa Varhaa. Hätätilanteessa soita aina 112. Muissa asioissa, kuten paloturvallisuudessa ja tulentekoilmoituksissa, katso pelastuslaitoksen sivut.", resqL1:"varha.fi, Pelastuspalvelut", resqL2:"Pelastuslaitoksen yhteystiedot",
+  polT:"Poliisi", polP:"Poliisi ei kuulu hyvinvointialueeseen. Hätätilanteessa soita 112. Muissa asioissa katso poliisin sivut.",
   _name:"Suomi", _short:"FI",
   tag1:"paras haku", tag2:"sote-palveluihin",
   indep:"Riippumaton palvelu · ei hyvinvointialueen virallinen sivusto",
@@ -69,8 +70,9 @@ fi: {
 sv: {
   locSetT:l=>`Platsen sattes till ${l}`, locSetP:"Vilken tjänst söker du? Välj nedan eller skriv i sökfältet.",
   tooShort:"Skriv minst tre bokstäver.",
-  notSoteT:"Räddningsverket och polisen hör inte till social- och hälsovården", notSoteP:"I nödsituation ring 112. I andra ärenden, se Egentliga Finlands räddningsverks eller polisens webbplats.",
   spT:"Specialiserad sjukvård", spP:"Till specialistläkare, t.ex. ÅUCS poliklinikerna, behöver du oftast remiss. Poliklinikernas kontaktuppgifter finns ännu inte i denna sökning, se tyks.fi eller fråga din hälsostation.",
+  resqT:"Räddningstjänster", resqP:"Egentliga Finlands räddningsverk är en del av Varha. I nödsituation ring alltid 112. I andra ärenden, t.ex. brandsäkerhet och anmälan om eldning, se räddningsverkets sidor.", resqL1:"varha.fi, Räddningstjänster", resqL2:"Räddningsverkets kontaktuppgifter",
+  polT:"Polisen", polP:"Polisen hör inte till välfärdsområdet. I nödsituation ring 112. I andra ärenden, se polisens webbplats.",
   _name:"Svenska", _short:"SV",
   tag1:"bästa sökningen", tag2:"för social- och hälsovård",
   indep:"Oberoende tjänst · inte välfärdsområdets officiella webbplats",
@@ -133,8 +135,9 @@ sv: {
 en: {
   locSetT:l=>`Location set to ${l}`, locSetP:"Which service are you looking for? Pick one below or type in the search box.",
   tooShort:"Type at least three letters.",
-  notSoteT:"Fire and rescue services and the police are not health or social services", notSoteP:"In an emergency, call 112. For other matters, see the websites of the Southwest Finland rescue department or the police.",
   spT:"Specialised care", spP:"You usually need a referral to see a specialist, such as at the Tyks outpatient clinics. The clinics are not yet included in this search, so see tyks.fi or ask your health centre.",
+  resqT:"Rescue services", resqP:"The Southwest Finland rescue department is part of Varha. In an emergency, always call 112. For other matters, such as fire safety and notifications of open fires, see the rescue department pages.", resqL1:"varha.fi, Rescue services", resqL2:"Rescue department contact details",
+  polT:"Police", polP:"The police are not part of the wellbeing services county. In an emergency, call 112. For other matters, see the police website.",
   _name:"English", _short:"EN",
   tag1:"the best search", tag2:"for health and social services",
   indep:"Independent service · not the wellbeing services county's official site",
