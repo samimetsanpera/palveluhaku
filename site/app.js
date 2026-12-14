@@ -239,7 +239,8 @@ function run(keepShown,origin){
  const mm=q.match(/toimipisteess[aä]\s+(.+?)\.(\s|$)/i);
  if(mm){sms=mm[1].trim().slice(0,120);qq=(/peru/i.test(q)?"peru ":"")+sms;}
  const app=/varattu aika varhan palveluihin/i.test(q);
- const R=app?{res:[],cards:[],here:null,hidden:0,noneIn:""}:search(qq);
+ let R=app?{res:[],cards:[],here:null,hidden:0,noneIn:""}:search(qq);
+ if(!app&&/(^|\b)(resepti|reseptin|recept|prescription)/.test(fold(qq))){const R2=search("terveysasema "+qq.replace(/\S*(resepti|recept|prescription)\S*|uusi\S*|fornya|renew\S*/gi," "));R={...R2,cards:R.cards};}
  const cards=R.cards;
  const sv=SVW.test(fold(q));
  if(LANG!="fi"&&(R.res.length||cards.length))cards.unshift(`<div class="note">${T("dataNote")}</div>`);
@@ -290,7 +291,9 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-ev]");if(!
 /* ---------------- tapahtumat ---------------- */
 let tm,tl;
 $("q").addEventListener("input",()=>{WIDE=false;clearTimeout(tm);tm=setTimeout(()=>run(),60);});
-$("f").addEventListener("submit",e=>{e.preventDefault();run(false,"submit");});
+function submitSearch(){clearTimeout(tl);try{localStorage.setItem("ph-loc",locIn.value.trim());}catch(e){}setLoc();run(false,"submit");if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(innerWidth<760&&$("q").value.trim())setTimeout(()=>$("meta").scrollIntoView({behavior:"smooth",block:"start"}),60);}
+$("f").addEventListener("submit",e=>{e.preventDefault();submitSearch();});
+for(const el of [$("q"),locIn])el.addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.isComposing){e.preventDefault();submitSearch();}});
 locIn.addEventListener("input",()=>{clearTimeout(tl);tl=setTimeout(()=>{try{localStorage.setItem("ph-loc",locIn.value.trim());}catch(e){}setLoc();run();},150);});
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-chip]");if(!b)return;$("q").value=b.dataset.chip;push({event:"chip_click",unit:b.dataset.chip});run(false,"chip");});
 $("ans").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;push({event:"answer_click",search_id:CUR&&CUR.search_id,unit:b.dataset.q});$("q").value=b.dataset.q;run(false,"answer");});
