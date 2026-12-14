@@ -11,12 +11,22 @@ fetch(C.supabaseUrl+"/rest/v1/rpc/public_stats",{method:"POST",headers:{"Content
 .then(s=>{
  const t=s.totals||{};
  $("st-meta").textContent="Päivitetty "+new Date(s.updated).toLocaleString("fi-FI");
- $("kpis").innerHTML=[
-  [nf(t.searches),"hakua yhteensä"],
-  [pct(t.successful,t.searches),`onnistuneita (${nf(t.successful)})`],
-  [pct(t.confirmed,t.searches),`vahvistettuja onnistumisia (${nf(t.confirmed)})`],
+ const a=s.actions||{};
+ const K=list=>list.map(([b,l])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join("");
+ $("kpis").innerHTML=K([
+  [nf(t.searches),"hakua tehty"],
+  [nf(t.successful),`onnistunutta hakua (${pct(t.successful,t.searches)})`],
+  [nf(t.confirmed),`hakua johti yhteydenottoon tai toimintoon (${pct(t.confirmed,t.searches)})`],
   [nf(t.sessions),"käyttökertaa"]
- ].map(([b,l])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join("");
+ ]);
+ $("acts").innerHTML=K([
+  [nf(a.calls),"soittoa"],
+  [nf(a.sms),"tekstiviestiä"],
+  [nf(a.emails),"sähköpostia"],
+  [nf(a.maps),"kartta avattu"],
+  [nf(a.saves),"yhteystietoa tallennettu"],
+  [nf(a.sources),"lähdesivua avattu"]
+ ]);
  const days=s.daily||[];const max=Math.max(1,...days.map(d=>d.searches));
  $("days").innerHTML=days.length?days.map(d=>`<div class="bar-r"><span>${esc(new Date(d.day).toLocaleDateString("fi-FI",{day:"numeric",month:"numeric"}))}</span><span class="bar-t"><i data-w="${100*d.searches/max}"></i><i class="ok" data-w="${100*d.successful/max}"></i></span><span>${nf(d.searches)}</span></div>`).join(""):`<p class="meta">Ei vielä hakuja.</p>`;
  for(const i of $("days").querySelectorAll("i[data-w]"))i.style.width=Math.min(100,+i.dataset.w)+"%";

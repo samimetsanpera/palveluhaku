@@ -210,7 +210,7 @@ function card(r){
  +(up.length?`<div class="exc">${T("exc")}: ${esc(up.slice(0,3).join("; "))}${up.length>3?" …":""}</div>`:"")
  +((r.ph||[]).length?`<div class="phs">${phoneRows(r)}</div>`:"")
  +(r.a?`<div class="ad">${esc(r.a)}</div>`:"")
- +((hrs.length>3||r.d||r.e||(r.x||[]).length)?`<details><summary>${T("details")}</summary>${hrs.length>3?`<p>${esc(hrs.join(" · "))}</p>`:""}${(r.x||[]).length?`<p>${T("excAll")}: ${esc(r.x.map(x=>x[0]+(x[1]?"–"+x[1]:"")+" "+(x[2]?x[2]+" ":"")+(x[3]=="C"?T("closedW"):x[3])).join("; "))}</p>`:""}${r.d?`<p>${esc(r.d)}…</p>`:""}${r.e?`<p>${esc(r.e)}</p>`:""}</details>`:"")
+ +((hrs.length>3||r.d||r.e||(r.x||[]).length)?`<details><summary>${T("details")}</summary>${hrs.length>3?`<p>${esc(hrs.join(" · "))}</p>`:""}${(r.x||[]).length?`<p>${T("excAll")}: ${esc(r.x.map(x=>x[0]+(x[1]?"–"+x[1]:"")+" "+(x[2]?x[2]+" ":"")+(x[3]=="C"?T("closedW"):x[3])).join("; "))}</p>`:""}${r.d?`<p>${esc(r.d)}…</p>`:""}${r.e?`<p><a href="mailto:${esc(r.e)}" data-ev="email_click" data-unit="${esc(r.n)}">${esc(r.e)}</a></p>`:""}</details>`:"")
  +`<div class="lk"><a href="${esc(srcUrl)}" data-ev="source_click" data-unit="${esc(r.n)}">${T("open",r.s=="t"?"tyks.fi":"varha.fi")}</a>${mapQ?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQ)}" data-ev="map_click" data-unit="${esc(r.n)}">${T("map")}</a>`:""}${(r.ph||[]).length?`<button type="button" class="save" data-save="${esc(r.n)}" data-ev="save_click" data-unit="${esc(r.n)}">${T("save")}</button>`:""}</div></article>`;}
 
 /* vCard-tiedosto puhelimen yhteystietoihin */
