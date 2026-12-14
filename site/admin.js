@@ -48,6 +48,9 @@ async function load(){
   const v=s.visits||{};
   $("kpis").innerHTML=[[nf(v.visits),"käyntiä"],[nf(t.searches),"hakua"],[nf(t.sessions),"käyttökertaa"],[pct(t.searches-t.no_result,t.searches),"hauista tuotti tuloksen"],[nf(t.calls)+" / "+nf(t.sms),"soittoa / tekstiviestiä"],[nf(t.maps),"karttaa avattu"],[nf(t.saves),"yhteystietoa tallennettu"],[nf(t.sms_pasted),"liitettyä tekstiviestiä"],[pct(t.mobile,t.searches),"hauista puhelimella"],[nf(t.swedish),"ruotsinkielistä hakua"],[(t.avg_latency_ms??"–")+" ms","haun keskimääräinen kesto"]]
    .map(([b,l])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join("");
+  fetch(C.supabaseUrl+"/rest/v1/rpc/admin_feedback",{method:"POST",headers:H(tok),body:JSON.stringify({days:+$("days").value})}).then(r=>r.ok?r.json():null).then(f=>{if(!f)return;const m=f.summary||{};
+   $("fbsum").textContent=m.count?`${nf(m.count)} palautetta, keskiarvo ${String(m.avg).replace(".",",")} / 5, kommentteja ${nf(m.with_comment)}`:"Ei palautetta tältä ajalta.";
+   tbl("fbt",[["Aika",r=>dt(r.created_at)],["Tähdet",r=>"★".repeat(r.rating)+"☆".repeat(5-r.rating)],["Kommentti",r=>r.comment||""],["Haku",r=>r.query||(r.kind=="page"?"(palautesivu)":"")],["Kieli",r=>r.lang||""],["Laite",r=>r.device||""],["Linkki",r=>r.ref||""]],f.items||[]);}).catch(()=>{});
   tbl("refs",[["Linkki",r=>r.ref],["Käyntejä",r=>nf(r.sessions)],["Hakuja",r=>nf(r.searches)],["Toimintoja",r=>nf(r.actions)],["Ensimmäinen",r=>dt(r.first)],["Viimeisin",r=>dt(r.last)]],s.refs||[]);
   tbl("referrers",[["Sivusto",r=>r.host],["Käyntejä",r=>nf(r.n)]],s.referrers||[]);
   tbl("funnel",[["Päivä",r=>new Date(r.day).toLocaleDateString("fi-FI")],["Haut",r=>nf(r.searches)],["Onnistuneet",r=>nf(r.successful)],["Soitot",r=>nf(r.calls)],["Muut toiminnot",r=>nf(r.other_actions)],["Käyttökerrat",r=>nf(r.sessions)]],[...(s.funnel||[])].reverse());

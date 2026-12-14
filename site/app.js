@@ -23,7 +23,21 @@ const SYN=[["paloasema","palokunta","pelastusasema","pelastuslaitos","brandstati
  ["fysioterapia","fysio","fysioterapeutti","kuntoutus","fysioterapi","physiotherapy","physio"],
  ["ehkaisyneuvola","ehkaisy","ehkaisyneuvonta","perhesuunnittelu","preventivmedel"],
  ["toimeentulotuki","toimeentulo","utkomststod"],
- ["kouluterveydenhoitaja","kouluterveydenhuolto","opiskeluhuolto","koulu","skolhalsovard"]
+ ["kouluterveydenhoitaja","kouluterveydenhuolto","opiskeluhuolto","koulu","skolhalsovard"],
+ ["lastensuojelu","barnskydd","lastensuojeluilmoitus"],
+ ["puheterapia","puheterapeutti","talterapi"],
+ ["toimintaterapia","toimintaterapeutti"],
+ ["apuvaline","apuvalineet","apuvalinepalvelut","rollaattori","pyoratuoli","hjalpmedel"],
+ ["diabetes","diabeteshoitaja","sokeritauti"],
+ ["muisti","muistihoitaja","muistisairaus","muistipoliklinikka","dementia"],
+ ["ravitsemusterapia","ravitsemusterapeutti","ravitsemus"],
+ ["vammaispalvelut","vammaispalvelu","vammainen","handikappservice"],
+ ["synnytys","synnyttaminen","synnytysosasto","naistenklinikka","forlossning"],
+ ["jalkaterapia","jalkaterapeutti","jalkahoito"],
+ ["hoitotarvikkeet","hoitotarvikejakelu","vardtillbehor"],
+ ["sosiaalityo","sosiaalityontekija","sosiaalihuolto","aikuissosiaalityo","socialarbete"],
+ ["kuljetuspalvelu","kuljetuspalvelut","taksi","fardtjanst"],
+ ["psykologi","psykologin","psykolog"]
 ];
 const SVW=/(^|\b)(tandlakare|tandvard|halsostation|halsocentral|lakare|radgivning|blodprov|provtagning|laboratorium|jour|akut|avboka|omboka|avbest|recept|mentalvard|hemvard|vaccination|familjeradgivning|patientombud|socialjour|pargas|abo|nadendal|reso|nystad|kimito|sagu|pemar|lundo|virmo|letala|gustavs|tovsala|vemo|poytis|nousis)\b/;
 const STOP=new Set(["ja","tai","on","en","mina","mun","minun","miten","mista","missa","mika","kuka","haluan","pitaa","voi","voin","voiko","kun","the","aika","ajan","aikaa","varaa","varata","varaus","ajanvaraus","numero","puhelin","puhelinnumero","soita","yhteystiedot","kiire","kiireellinen","kiireesti","hata","apua","jag","vill","min","tid","i","pa","och","till","a","an","the","to","my","want","for","appointment","need","centre","center","renew","uusiminen","uusia","uusinta","uusi","fornya"]);
@@ -80,9 +94,11 @@ function status(r){
  if(later.length)return {o:false,t:T("opensToday",fmtT(later[0][0]))};
  for(let k=1;k<=7;k++){const d=(dow+k)%7,dt=new Date(today.getTime()+k*864e5);const t=forDay(d,dt).sort((x,y)=>x[0]-y[0]);if(t.length)return {o:false,t:k==1?T("opensTomorrow",fmtT(t[0][0])):T("opensDay",T("days")[d]+" "+dt.getDate()+"."+(dt.getMonth()+1)+".",fmtT(t[0][0]))};}
  return {o:false,t:T("closedNow")};}
-function upcoming(r){const today=dayStart(new Date()),lim=new Date(today.getTime()+30*864e5);const out=[];const f=d=>d.getDate()+"."+(d.getMonth()+1)+".";
- for(const x of r.x||[]){const a=pd(x[0]),b=x[1]?pd(x[1]):a;if(!a||!b||b<today||a>lim)continue;out.push(`${f(a)}${b>a?"–"+f(b):""} ${x[3]=="C"?T("closedW"):T("at")+" "+x[3]}`);}
- return out;}
+function upcoming(r){const today=dayStart(new Date()),lim=new Date(today.getTime()+45*864e5);const out=[];const f=d=>d.getDate()+"."+(d.getMonth()+1)+".";
+ for(const x of r.x||[]){const a=pd(x[0]),b=x[1]?pd(x[1]):a;if(!a||!b||b<today||a>lim)continue;
+  const lab=LANG=="fi"&&x[2]&&x[2].length<=40?" "+x[2]:"";
+  out.push({a,t:`${f(a)}${b>a?"–"+f(b):""}${lab}: ${x[3]=="C"?T("closedW"):x[3]}`});}
+ return out.sort((p,q)=>p.a-q.a).map(o=>o.t);}
 
 /* ---------------- sijainti ---------------- */
 function lev(a,b){const d=[];for(let i=0;i<=a.length;i++)d[i]=[i];for(let j=0;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);}return d[a.length][b.length];}
@@ -97,7 +113,18 @@ function place(t){t=fold(t).trim();if(!t)return null;
 function km(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
 const locIn=$("loc");
 try{const s=localStorage.getItem("ph-loc");if(s)locIn.value=s;}catch(e){}
-function setLoc(){const v=locIn.value.trim();LOC=v?place(v):null;$("where").textContent=v?(LOC?T("nearFirst",LOC.l+(LOC.m&&LOC.m!=LOC.l?", "+LOC.m:"")):T("locUnknown",v)):"";}
+let GPSLOC=null;
+function nearestPc(lat,lon){let best=null,bd=1e9;for(const [pc,v] of Object.entries(GEO.pc)){const d=km([lat,lon],v);if(d<bd){bd=d;best=pc;}}return bd<60?best:null;}
+$("gps").addEventListener("click",()=>{const b=$("gps");
+ if(!navigator.geolocation){$("where").textContent=T("gpsNo");return;}
+ b.setAttribute("aria-busy","true");$("where").textContent=T("gpsWait");
+ navigator.geolocation.getCurrentPosition(p=>{b.removeAttribute("aria-busy");
+  const lat=p.coords.latitude,lon=p.coords.longitude,pc=GEO&&nearestPc(lat,lon);
+  if(!pc){$("where").textContent=T("gpsFar");return;}
+  locIn.value=pc;try{localStorage.setItem("ph-loc",pc);}catch(e){}
+  GPSLOC={pc,g:[lat,lon]};setLoc();push({event:"nearby_click",unit:"gps"});run();
+ },err=>{b.removeAttribute("aria-busy");$("where").textContent=err.code==1?T("gpsDenied"):T("gpsFail");},{enableHighAccuracy:false,timeout:10000,maximumAge:300000});});
+function setLoc(){const v=locIn.value.trim();LOC=v?place(v):null;if(LOC&&GPSLOC&&v==GPSLOC.pc){LOC={...LOC,g:GPSLOC.g,l:T("gpsHere")+" · "+LOC.l};}$("where").textContent=v?(LOC?T("nearFirst",LOC.l+(LOC.m&&LOC.m!=LOC.l?", "+LOC.m:"")):T("locUnknown",v)):"";}
 
 /* ---------------- haku ---------------- */
 function renderChips(){$("chips").innerHTML=T("chips").map(([l,q])=>`<button type="button" data-chip="${esc(q)}">${esc(l)}</button>`).join("");}
@@ -107,7 +134,7 @@ function wm(q,w){
  if(q==w)return 1;
  const c=cp(q,w),mn=Math.min(q.length,w.length);
  if(mn<=4)return (c==q.length&&q.length>=3&&w.length<=q.length+4)?.85:0;
- if(w.length<q.length){if(c==w.length&&c>=5)return .85;}
+ if(w.length<q.length){if(c==w.length&&c>=5&&w.length>=q.length-4)return .85;}
  else if(c>=Math.max(4,q.length-1))return .85;
  if(q.length>=6&&w.includes(q))return .6;
  return 0;}
@@ -121,9 +148,11 @@ function expand(t){
   if(best){add(best,.95);for(const g of SYN)if(g.includes(best))grp(g);}}
  return [...out];}
 const rec=n=>BYNAME[n];
-function recCard(r){if(!r)return "";const st=status(r);return `<div class="big">${(r.ph||[]).slice(0,2).map(p=>big(p.l||r.n,p.n,r.n)).join("")}</div>${st?`<p><b>${esc(st.t)}</b></p>`:""}`;}
+function recCard(r){if(!r)return "";const st=status(r);const up=upcoming(r);return `<div class="big">${(r.ph||[]).slice(0,2).map(p=>big(pLabel(r,p)||uName(r),p.n,r.n)).join("")}</div>${st?`<p><b>${esc(st.t)}</b></p>`:""}${up.length?`<div class="exc" role="note"><b>${T("exc")}</b><ul>${up.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}`;}
 const src=(u,t)=>`<a href="${esc(u)}" data-ev="source_click" data-unit="${esc(t)}">${esc(t)}</a>`;
 
+const SYMPTOM=/(^|\b)(kuume|ysk|flunss|nuha|kurkkukip|korvakip|korvatuleh|vatsatau|ripul|oksen|virtsatie|pissav|selkakip|paansar|ihottum|haava|nyrjah|murtum|allergi|oire|sairastu|kipea|feber|hosta|forkyl|ont i|fever|cough|symptom)/;
+const SEVERE=/(^|\b)(rintakip|hengenahdist|hengitysvaike|tajuton|tajunn|halvaus|aivoinfarkt|sydankohtau|verenvuot|myrkyty|itsetuho|brostsmart|andnod|chest pain|unconscious)/;
 function intents(qf,here,exp){
  const has=re=>re.test(qf)||exp.some(x=>re.test(x));
  const cards=[];
@@ -140,6 +169,8 @@ function intents(qf,here,exp){
  const near=here?T("nearSuffix"):"";
  const S=(u,t)=>`<small>${T("source")}: ${src(u,t)}</small>`;
  if(urg)cards.push(`<div class="ans red"><h2>${T("urgT")}</h2><p>${T("urgP")}</p><div class="big">${big(T("l112"),"112")}${big(T("l116"),"116117")}${big(T("l16"),"02 313 1420")}</div><p>${T("urgSms")}</p>${S(PAIV,"tyks.fi, Päivystys")}</div>`);
+ const sym=has(SYMPTOM),sev=has(SEVERE);
+ if(sym||sev)cards.push(`<div class="ans${sev?" red":""}"><h2>${T(sev?"sevT":"symT")}</h2><p>${T(sev?"sevP":"symP")}</p><div class="big">${sev?big(T("l112"),"112"):""}${big(T("l116"),"116117")}</div><small>${src("https://www.omaolo.fi",T("symOmaolo"))}</small></div>`);
  const pol=has(/(^|\b)(poliisi|polis|police)/);
  if(has(/(^|\b)(palokun|pelastus|tulipalo|paloasema|palotarkast|brandkar|raddning|fire)/)&&!has(/(^|\b)(sosiaali|kriisi)/))cards.push(`<div class="ans"><h2>${T("resqT")}</h2><p>${T("resqP")}</p><div class="big">${big(T("l112"),"112")}</div><small>${src("https://www.varha.fi/fi/palvelut/pelastuspalvelut",T("resqL1"))} · ${src("https://www.varha.fi/fi/palvelut/pelastuspalvelut/varsinais-suomen-pelastuslaitoksen-yhteystiedot",T("resqL2"))}</small></div>`);
  if(pol)cards.push(`<div class="ans"><h2>${T("polT")}</h2><p>${T("polP")}</p><div class="big">${big(T("l112"),"112")}</div><small>${src("https://poliisi.fi","poliisi.fi")}</small></div>`);
@@ -199,7 +230,11 @@ function search(q){
 
 function phoneRows(r){
  return (r.ph||[]).map(p=>{const s=isSms(p.l);const h=esc(href(p.n,s));const ev=s?"sms_click":"call_click";
-  return `<div class="pr"><div class="lb">${esc(p.l||T("phone"))}</div><div class="act"><a class="nb" href="${h}" data-ev="${ev}" data-unit="${esc(r.n)}">${esc(p.n)}</a><a class="go${s?" sms":""}" href="${h}" data-ev="${ev}" data-unit="${esc(r.n)}">${s?T("sms"):T("call")}</a></div></div>`;}).join("");}
+  return `<div class="pr"><div class="lb">${esc(pLabel(r,p)||T("phone"))}</div><div class="act"><a class="nb" href="${h}" data-ev="${ev}" data-unit="${esc(r.n)}">${esc(p.n)}</a><a class="go${s?" sms":""}" href="${h}" data-ev="${ev}" data-unit="${esc(r.n)}">${s?T("sms"):T("call")}</a></div></div>`;}).join("");}
+const SV=r=>LANG=="sv"&&r.sv?r.sv:null;
+const uName=r=>(SV(r)&&SV(r).n)||r.n;
+const uDesc=r=>(SV(r)&&SV(r).d)||r.d;
+const pLabel=(r,p)=>(SV(r)&&SV(r).pl&&SV(r).pl[p.n])||p.l;
 function unitUrl(r){if(/^https:\/\//.test(r.u))return r.u;if(/^ptv:/.test(r.u))return "";return r.s=="v"?SRC+r.u:TYKS+r.u;}
 function card(r){
  const st=r._st===undefined?status(r):r._st;
@@ -207,14 +242,14 @@ function card(r){
  const up=upcoming(r);
  const srcUrl=unitUrl(r);
  const mapQ=(r.a||"").replace(/,\s*(Sisäänkäynti|\d+\.\s*krs|[A-Z]-osa|C-siipi).*$/i,"");
- return `<article class="c"><h3>${esc(r.n)}${r._d!=null?`<span class="km">${r._d<1?T("km1"):(r._d<10?r._d.toFixed(1).replace(".",",")+" km":Math.round(r._d)+" km")}</span>`:""}</h3>`
+ return `<article class="c"${SV(r)&&SV(r).n?' lang="sv"':""}><h3>${esc(uName(r))}${r._d!=null?`<span class="km">${r._d<1?T("km1"):(r._d<10?r._d.toFixed(1).replace(".",",")+" km":Math.round(r._d)+" km")}</span>`:""}</h3>`
  +r._ms.map(m=>`<span class="mu">${esc(m)}</span>`).join("")
  +(st?`<div class="st ${st.o?"o":"x"}">${esc(st.t)}</div>`:"")
  +(hrs.length?`<div class="open">${esc(hrs.slice(0,3).join(" · "))}</div>`:"")
- +(up.length?`<div class="exc">${T("exc")}: ${esc(up.slice(0,3).join("; "))}${up.length>3?" …":""}</div>`:"")
+ +(up.length?`<div class="exc" role="note"><b>${T("exc")}</b><ul>${up.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>${up.length>5?`<span>${T("excMore",up.length-5)}</span>`:""}</div>`:"")
  +((r.ph||[]).length?`<div class="phs">${phoneRows(r)}</div>`:"")
  +(r.a?`<div class="ad">${esc(r.a)}</div>`:"")
- +((hrs.length>3||r.d||r.e||(r.x||[]).length)?`<details><summary>${T("details")}</summary>${hrs.length>3?`<p>${esc(hrs.join(" · "))}</p>`:""}${(r.x||[]).length?`<p>${T("excAll")}: ${esc(r.x.map(x=>x[0]+(x[1]?"–"+x[1]:"")+" "+(x[2]?x[2]+" ":"")+(x[3]=="C"?T("closedW"):x[3])).join("; "))}</p>`:""}${r.d?`<p>${esc(r.d)}…</p>`:""}${r.e?`<p><a href="mailto:${esc(r.e)}" data-ev="email_click" data-unit="${esc(r.n)}">${esc(r.e)}</a></p>`:""}</details>`:"")
+ +((hrs.length>3||uDesc(r)||r.e||(r.x||[]).length)?`<details><summary>${T("details")}</summary>${hrs.length>3?`<p>${esc(hrs.join(" · "))}</p>`:""}${(r.x||[]).length?`<p>${T("excAll")}: ${esc(r.x.map(x=>x[0]+(x[1]?"–"+x[1]:"")+" "+(x[2]?x[2]+" ":"")+(x[3]=="C"?T("closedW"):x[3])).join("; "))}</p>`:""}${uDesc(r)?`<p>${esc(uDesc(r))}…</p>`:""}${r.e?`<p><a href="mailto:${esc(r.e)}" data-ev="email_click" data-unit="${esc(r.n)}">${esc(r.e)}</a></p>`:""}</details>`:"")
  +`<div class="lk">${srcUrl?`<a href="${esc(srcUrl)}" data-ev="source_click" data-unit="${esc(r.n)}">${T("open",(()=>{try{return new URL(srcUrl).hostname.replace(/^www\./,"")}catch(e){return "lähde"}})())}</a>`:""}${mapQ?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQ)}" data-ev="map_click" data-unit="${esc(r.n)}">${T("map")}</a>`:""}${(r.ph||[]).length?`<button type="button" class="save" data-save="${esc(r.n)}" data-ev="save_click" data-unit="${esc(r.n)}">${T("save")}</button>`:""}</div></article>`;}
 
 /* vCard-tiedosto puhelimen yhteystietoihin */
@@ -238,7 +273,7 @@ function run(keepShown,origin){
  const q=$("q").value.trim();
  if(!keepShown)shown=8;
  if(!D.length)return;
- if(!q){$("ans").innerHTML="";$("res").innerHTML="";$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent=T("count",D.length);CUR=null;return;}
+ if(!q){if($("fbbox"))$("fbbox").hidden=true;$("ans").innerHTML="";$("res").innerHTML="";$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent=T("count",D.length);CUR=null;return;}
  const t0=performance.now();
  // pelkkä postinumero tai paikkakunta hakukentässä -> siirretään sijainniksi
  if(!keepShown&&(/^\d{5}$/.test(q)||(GEO&&GEO.pl&&GEO.pl[fold(q)]))&&place(q)){
@@ -254,6 +289,7 @@ function run(keepShown,origin){
  if(mm){sms=mm[1].trim().slice(0,120);qq=(/peru/i.test(q)?"peru ":"")+sms;}
  const app=/varattu aika varhan palveluihin/i.test(q);
  let R=app?{res:[],cards:[],here:null,hidden:0,noneIn:""}:search(qq);
+ if(!app&&SYMPTOM.test(fold(qq))&&!R.res.length){const R2=search("terveysasema "+qq.split(/\s+/).filter(w=>!SYMPTOM.test(fold(w))).join(" "));R={...R2,cards:R.cards};}
  if(!app&&/(^|\b)(resepti|reseptin|recept|prescription)/.test(fold(qq))){const R2=search("terveysasema "+qq.replace(/\S*(resepti|recept|prescription)\S*|uusi\S*|fornya|renew\S*/gi," "));R={...R2,cards:R.cards};}
  const cards=R.cards;
  if(!R.res.length&&!cards.length&&/(kirurg|poliklinik|erikoislaak|ortoped|kardiolog|neurolog|urolog|gynekolog|onkolog|ihotau|silmataut|korvataut|lahete|specialist|surgeon)/.test(fold(qq)))cards.push(`<div class="ans"><h2>${T("spT")}</h2><p>${T("spP")}</p><small>${src("https://www.tyks.fi","tyks.fi")}</small></div>`);
@@ -273,13 +309,23 @@ function run(keepShown,origin){
  $("wide").hidden=!(R.hidden>0||WIDE)||!mname;$("wide").textContent=WIDE?T("only",mname):T("nearby",R.hidden);$("more").textContent=T("more");
  const lbl=R.here?(R.here.m&&R.here.m!=R.here.l?R.here.l+", "+R.here.m:R.here.l):"";
  $("meta").textContent=(R.res.length?T("results",R.res.length):(cards.length?T("answer"):T("zero")))+(lbl?" · "+lbl:"");
- if(origin=="chip"||origin=="answer"){if(innerWidth<760)$("meta").scrollIntoView({behavior:"smooth",block:"start"});}
+ if(origin=="chip"||origin=="answer"){if(innerWidth<760)$("meta").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}
  if(!keepShown){
   const answers=[...$("ans").querySelectorAll("h2")].map(h=>h.textContent).slice(0,5);
   CUR={search_id:uuid(),q:sms?"[tekstiviesti] "+sms:(app?"[tekstiviesti ilman toimipistettä]":q),sms:!!(sms||app),loc:lbl,n:R.res.length,answers,ms,lang:LANG!="fi"?LANG:(sv?"sv":"fi"),origin};
   queueSearch();
+  showFb();
  }
 }
+// palaute hakutulosten alla: lomake pysyy, kun käyttäjä kirjoittaa siihen
+let FBQ=null;
+function showFb(){const box=$("fbbox");if(!box||!window.PH_FB)return;
+ if(box.contains(document.activeElement))return;
+ const q=CUR&&CUR.q;if(!q){box.hidden=true;return;}
+ box.hidden=false;
+ if(FBQ!==null&&box.querySelector("form")&&!box.dataset.sent)return;
+ FBQ=CUR.search_id;delete box.dataset.sent;
+ PH_FB.mount(box,()=>({kind:"search",search_id:CUR&&CUR.search_id,query:CUR?clean(CUR.q):null}));}
 
 /* ---------------- tapahtumaloki (audit trail) ---------------- */
 const CFG=window.PH_CONFIG||{};
@@ -308,7 +354,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("[data-ev]");if(!
 /* ---------------- tapahtumat ---------------- */
 let tm,tl;
 $("q").addEventListener("input",()=>{WIDE=false;clearTimeout(tm);tm=setTimeout(()=>run(),60);});
-function submitSearch(){clearTimeout(tl);try{localStorage.setItem("ph-loc",locIn.value.trim());}catch(e){}setLoc();run(false,"submit");if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(innerWidth<760&&$("q").value.trim())setTimeout(()=>$("meta").scrollIntoView({behavior:"smooth",block:"start"}),60);}
+function submitSearch(){clearTimeout(tl);try{localStorage.setItem("ph-loc",locIn.value.trim());}catch(e){}setLoc();run(false,"submit");if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(innerWidth<760&&$("q").value.trim())setTimeout(()=>$("meta").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}),60);}
 $("f").addEventListener("submit",e=>{e.preventDefault();submitSearch();});
 for(const el of [$("q"),locIn])el.addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.isComposing){e.preventDefault();submitSearch();}});
 locIn.addEventListener("input",()=>{clearTimeout(tl);tl=setTimeout(()=>{try{localStorage.setItem("ph-loc",locIn.value.trim());}catch(e){}setLoc();run();},150);});
@@ -323,10 +369,10 @@ function applyLang(){
  document.documentElement.lang=LANG;
  for(const el of document.querySelectorAll("[data-i18n]"))el.textContent=T(el.dataset.i18n);
  $("q").placeholder=T("qph");$("q").setAttribute("aria-label",T("qlabel"));
- locIn.placeholder=T("locph");locIn.setAttribute("aria-label",T("loclabel"));
+ locIn.placeholder=T("locph");$("gps").setAttribute("aria-label",T("gpsBtn"));$("gps").title=T("gpsBtn");locIn.setAttribute("aria-label",T("loclabel"));
  if(UPD)$("upd").textContent=T("updated",UPD.toLocaleString(LANG=="sv"?"sv-FI":LANG=="en"?"en-GB":"fi-FI",{day:"numeric",month:"numeric",year:"numeric",hour:"2-digit",minute:"2-digit"}));
  for(const b of document.querySelectorAll("#langs button"))b.setAttribute("aria-pressed",String(b.dataset.lang==LANG));
- renderChips();setLoc();
+ renderChips();setLoc();if(window.PH_FB){PH_FB.share($("share"),"sivu");if($("fbbox")&&!$("fbbox").hidden&&!$("fbbox").dataset.sent){FBQ=null;showFb();}}
 }
 $("langs").innerHTML=Object.keys(I18N).map(k=>`<button type="button" data-lang="${k}" lang="${k}" title="${esc(I18N[k]._name)}">${esc(I18N[k]._short)}</button>`).join("");
 $("langs").addEventListener("click",e=>{const b=e.target.closest("button[data-lang]");if(!b)return;LANG=b.dataset.lang;try{localStorage.setItem("ph-lang",LANG);}catch(err){}applyLang();if(D.length)run(true);});
@@ -339,7 +385,7 @@ const fromDb=()=>LOG_ON?fetch(CFG.supabaseUrl.replace(/\/$/,"")+"/rest/v1/rpc/un
 let DBUPD=null;
 Promise.all([fromDb().catch(()=>fetch("data/units.json").then(r=>r.json())),fetch("data/geo.json").then(r=>r.json()),fetch("data/meta.json").then(r=>r.json()).catch(()=>null)]).then(([u,g,meta])=>{
  GEO=g;setLoc();
- D=u.map(r=>{const m=r.m||muniOf(r);r._ms=(r.ms&&r.ms.length)?r.ms:(m?[m]:[]);r._nw=words(r.n);r._kw=words((r.kw||[]).join(" "));r._dw=words(r.d||"");r._rules=parseHours(r.h);BYNAME[r.n]=r;return r;});
+ D=u.map(r=>{const m=r.m||muniOf(r);r._ms=(r.ms&&r.ms.length)?r.ms:(m?[m]:[]);r._nw=words(r.n+(r.sv&&r.sv.n?" "+r.sv.n:""));r._kw=words((r.kw||[]).join(" "));r._dw=words(r.d||"");r._rules=parseHours(r.h);BYNAME[r.n]=r;return r;});
  for(const r of D)for(const w of r._nw.concat(r._kw))VOC.set(w,1);
  for(const s of SYN)for(const w of s)VOC.set(w,1);
  const up=DBUPD||(meta&&meta.updated);if(up)UPD=new Date(up);

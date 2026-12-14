@@ -19,39 +19,44 @@
 <meta property="og:locale" content="fi_FI">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="logo.svg?v=202612141423" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=202612141423">
+<link rel="icon" href="logo.svg?v=202612141516" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=202612141516">
 </head>
 <body>
+<a class="skip" href="#main" data-i18n="skip">Siirry sisältöön</a>
 <header class="top">
  <div class="w">
-  <div class="bar"><a class="logo" href="./" aria-label="Parha, etusivu"><img src="logo.svg?v=202612141423" alt="" width="58" height="58"><span class="wm" aria-hidden="true"><span class="l1">par</span><span class="l2">ha</span></span><span class="tag"><span data-i18n="tag1">paras haku</span><br><span data-i18n="tag2">sote-palveluihin</span></span></a><div class="bar-r"><div class="langs" id="langs" role="group" aria-label="Kieli / Språk / Language"></div><span data-i18n="indep">Riippumaton palvelu · ei hyvinvointialueen virallinen sivusto</span></div></div>
+  <div class="bar"><a class="logo" href="./"><img src="logo.svg?v=202612141516" alt="" width="58" height="58"><span class="sr" data-i18n="home">Parha, etusivu: </span><span class="wm" aria-hidden="true"><span class="l1">par</span><span class="l2">ha</span></span><span class="tag"><span data-i18n="tag1">paras haku</span><br><span data-i18n="tag2">sote-palveluihin</span></span></a><div class="bar-r"><div class="langs" id="langs" role="group" aria-label="Kieli / Språk / Language"></div><span data-i18n="indep">Riippumaton palvelu · ei hyvinvointialueen virallinen sivusto</span><a class="toplink" href="palaute.html" data-i18n="fbLink">Anna palautetta</a></div></div>
   <h1 data-i18n="h1">Mitä palvelua etsit?</h1>
   <p class="l" data-i18n="lead">Kirjoita omin sanoin, valitse alta tai liitä saamasi tekstiviesti. Lisää sijainti, niin lähimmät näkyvät ensin.</p>
   <form class="sb" id="f" role="search">
    <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Mitä etsit? Esim. hammaslääkäri" aria-label="Hae palvelua" aria-controls="res">
-   <input id="loc" type="text" enterkeyhint="search" autocomplete="postal-code" placeholder="Postinumero tai paikkakunta" aria-label="Sijainti: postinumero tai paikkakunta">
+   <div class="locw"><input id="loc" type="text" enterkeyhint="search" autocomplete="postal-code" placeholder="Postinumero tai paikkakunta" aria-label="Sijainti: postinumero tai paikkakunta"><button type="button" id="gps" class="gps" aria-label="Käytä sijaintiani" title="Käytä sijaintiani"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   </form>
   <div class="where" id="where" aria-live="polite"></div>
   <div class="chips" id="chips"></div>
   <div class="urg"><span><span data-i18n="u112">Hätätilanteessa</span> <a href="tel:112"><strong>112</strong></a></span><span><span data-i18n="u116">Päivystysapu</span> <a href="tel:116117"><strong>116117</strong></a> <span data-i18n="u24">(24/7)</span></span><span><span data-i18n="utyks">Tyksin vaihde</span> <a href="tel:+35823130000"><strong>02 313 0000</strong></a></span></div>
  </div>
 </header>
-<main class="w" aria-live="polite">
- <p class="meta" id="meta" data-i18n="loading">Ladataan palvelutietoja…</p>
+<main class="w" id="main" tabindex="-1">
+ <h2 class="sr" id="resh" data-i18n="resH">Hakutulokset</h2>
+ <p class="meta" id="meta" role="status" aria-live="polite" data-i18n="loading">Ladataan palvelutietoja…</p>
  <div id="ans"></div>
  <div class="res" id="res"></div>
  <div class="btns"><button class="more" id="more" hidden>Näytä lisää tuloksia</button><button class="more alt" id="wide" hidden></button></div>
  <div id="res2"></div>
+ <section id="fbbox" class="fbbox" hidden aria-label="Palaute"></section>
 </main>
 <footer>
  <div class="w">
+  <div id="share"></div>
   <p><span data-i18n="foot1"></span> <span id="upd"></span> <span data-i18n="foot2"></span></p>
-  <p><span data-i18n="foot3"></span> <a href="tilasto.html" data-i18n="stats">Julkinen tilasto</a> · <span data-i18n="geo"></span></p>
+  <p><span data-i18n="foot3"></span> <a href="palaute.html" data-i18n="fbLink">Anna palautetta</a> · <a href="tilasto.html" data-i18n="stats">Julkinen tilasto</a> · <span data-i18n="geo"></span></p>
  </div>
 </footer>
-<script src="config.js?v=202612141423"></script>
-<script src="i18n.js?v=202612141423"></script>
-<script src="app.js?v=202612141423"></script>
+<script src="config.js?v=202612141516"></script>
+<script src="i18n.js?v=202612141516"></script>
+<script src="fb.js"></script>
+<script src="app.js?v=202612141516"></script>
 </body>
 </html>

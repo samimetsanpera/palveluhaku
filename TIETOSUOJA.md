@@ -13,6 +13,8 @@ sivulle tultiin, ei sitä, kuka käyttäjä on. Jokaiselle
 selainistunnolle luodaan satunnainen tunniste, joka katoaa, kun välilehti
 suljetaan.
 
+**Palaute.** Jos annat palautetta, tallennetaan tähtiarvio, kommentti, hakusana ja kieli. Kommentista poistetaan henkilötunnukset, sähköpostiosoitteet ja puhelinnumerot. Älä kirjoita palautteeseen henkilö- tai terveystietoja. Julkisessa tilastossa näytetään vain arvioiden keskiarvo ja jakauma, ei kommentteja.
+
 **Mitä ei tallenneta.** IP-osoitteita, nimiä, evästeitä eikä tekstiviestien
 sisältöä. Jos käyttäjä liittää tekstiviestin, tallennetaan vain viestissä
 mainittu toimipiste. Henkilötunnukset, sähköpostiosoitteet ja pitkät

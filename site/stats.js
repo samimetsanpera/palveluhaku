@@ -27,6 +27,8 @@ fetch(C.supabaseUrl+"/rest/v1/rpc/public_stats",{method:"POST",headers:{"Content
   [nf(a.saves),"yhteystietoa tallennettu"],
   [nf(a.sources),"lähdesivua avattu"]
  ]);
+ fetch(C.supabaseUrl+"/rest/v1/rpc/public_feedback",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey},body:"{}"}).then(r=>r.ok?r.json():null).then(f=>{if(!f)return;
+  $("fbk").innerHTML=K([[f.count?String(f.avg).replace(".",",")+" / 5":"–","keskiarvo"],[nf(f.count),"arviota"],...[5,4,3,2,1].map(n=>[nf(f.dist[n]),"★".repeat(n)])]);}).catch(()=>{});
  const days=s.daily||[];const max=Math.max(1,...days.map(d=>d.searches));
  $("days").innerHTML=days.length?days.map(d=>`<div class="bar-r"><span>${esc(new Date(d.day).toLocaleDateString("fi-FI",{day:"numeric",month:"numeric"}))}</span><span class="bar-t"><i data-w="${100*d.searches/max}"></i><i class="ok" data-w="${100*d.successful/max}"></i></span><span>${nf(d.searches)}</span></div>`).join(""):`<p class="meta">Ei vielä hakuja.</p>`;
  for(const i of $("days").querySelectorAll("i[data-w]"))i.style.width=Math.min(100,+i.dataset.w)+"%";
