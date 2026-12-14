@@ -46,7 +46,7 @@ const words=s=>fold(s).split(/[\s\-]+/).filter(Boolean).map(w=>w.length>6?w.repl
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const SRC="https://www.varha.fi/fi/asiointikanavat/",TYKS="https://www.tyks.fi";
 const RTG="https://www.tyks.fi/hoidot-ja-tutkimukset/rontgenin-ajanvaraus";
-const PAIV="https://www.tyks.fi/potilaille-ja-laheisille/hoidot-ja-tutkimukset/paivystys";
+const PAIV="https://www.tyks.fi/hoidot-ja-tutkimukset/aikuisten-paivystys";
 const LAB="https://www.tyks.fi/potilaille-ja-laheisille/hoidot-ja-tutkimukset/laboratorio-ja-naytteenoton-ajanvaraus";
 const LABN="https://www.tyks.fi/hoidot-ja-tutkimukset/laboratorion-ajanvaraus-ja-neuvonta";
 const RESEPTI="https://www.varha.fi/fi/palveluhakemisto/reseptipyynnot-ja-reseptin-uusinnat";
@@ -168,7 +168,7 @@ function intents(qf,here,exp){
  const mu=here&&here.m?here.m:"";
  const near=here?T("nearSuffix"):"";
  const S=(u,t)=>`<small>${T("source")}: ${src(u,t)}</small>`;
- if(urg)cards.push(`<div class="ans red"><h2>${T("urgT")}</h2><p>${T("urgP")}</p><div class="big">${big(T("l112"),"112")}${big(T("l116"),"116117")}${big(T("l16"),"02 313 1420")}</div><p>${T("urgSms")}</p>${S(PAIV,"tyks.fi, Päivystys")}</div>`);
+ if(urg)cards.push(`<div class="ans red"><h2>${T("urgT")}</h2><p>${T("urgP")}</p><div class="big">${big(T("l112"),"112")}${big(T("l116"),"116117")}${big(T("l16"),"02 313 1420")}</div><p>${T("urgWhere")}</p><p>${T("urgSms")}</p>${S(PAIV,"tyks.fi, Aikuisten päivystys")}</div>`);
  const sym=has(SYMPTOM),sev=has(SEVERE);
  if(sym||sev)cards.push(`<div class="ans${sev?" red":""}"><h2>${T(sev?"sevT":"symT")}</h2><p>${T(sev?"sevP":"symP")}</p><div class="big">${sev?big(T("l112"),"112"):""}${big(T("l116"),"116117")}</div><small>${src("https://www.omaolo.fi",T("symOmaolo"))}</small></div>`);
  const pol=has(/(^|\b)(poliisi|polis|police)/);
