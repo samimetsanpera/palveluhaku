@@ -235,10 +235,13 @@ const SV=r=>LANG=="sv"&&r.sv?r.sv:null;
 const uName=r=>(SV(r)&&SV(r).n)||r.n;
 const uDesc=r=>(SV(r)&&SV(r).d)||r.d;
 const pLabel=(r,p)=>(SV(r)&&SV(r).pl&&SV(r).pl[p.n])||p.l;
+const DAYW={sv:{maanantai:"måndag",tiistai:"tisdag",keskiviikko:"onsdag",torstai:"torsdag",perjantai:"fredag",lauantai:"lördag",sunnuntai:"söndag",ma:"må",ti:"ti",ke:"on",to:"to",pe:"fr",la:"lö",su:"sö",klo:"kl.",arkisin:"vardagar",suljettu:"stängt",ympäri:"dygnet",vuorokauden:"runt"},
+ en:{maanantai:"Monday",tiistai:"Tuesday",keskiviikko:"Wednesday",torstai:"Thursday",perjantai:"Friday",lauantai:"Saturday",sunnuntai:"Sunday",ma:"Mon",ti:"Tue",ke:"Wed",to:"Thu",pe:"Fri",la:"Sat",su:"Sun",klo:"at",arkisin:"weekdays",suljettu:"closed",ympäri:"around the",vuorokauden:"clock"}};
+function trHours(t){const m=DAYW[LANG];if(!m)return t;return t.replace(/[A-Za-zÄÖäö]+/g,w=>{const k=w.toLowerCase(),v=m[k];if(!v)return w;return w[0]===w[0].toUpperCase()?v[0].toUpperCase()+v.slice(1):v;});}
 function unitUrl(r){if(/^https:\/\//.test(r.u))return r.u;if(/^ptv:/.test(r.u))return "";return r.s=="v"?SRC+r.u:TYKS+r.u;}
 function card(r){
  const st=r._st===undefined?status(r):r._st;
- const hrs=(r.h||"").split(" | ").filter(Boolean);
+ const hrs=(r.h||"").split(" | ").filter(Boolean).map(trHours);
  const up=upcoming(r);
  const srcUrl=unitUrl(r);
  const mapQ=(r.a||"").replace(/,\s*(Sisäänkäynti|\d+\.\s*krs|[A-Z]-osa|C-siipi).*$/i,"");
