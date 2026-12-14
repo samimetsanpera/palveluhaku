@@ -140,6 +140,7 @@ function intents(qf,here,exp){
  const near=here?T("nearSuffix"):"";
  const S=(u,t)=>`<small>${T("source")}: ${src(u,t)}</small>`;
  if(urg)cards.push(`<div class="ans red"><h2>${T("urgT")}</h2><p>${T("urgP")}</p><div class="big">${big(T("l112"),"112")}${big(T("l116"),"116117")}${big(T("l16"),"02 313 1420")}</div><p>${T("urgSms")}</p>${S(PAIV,"tyks.fi, Päivystys")}</div>`);
+ if(has(/(^|\b)(palokun|pelastus|tulipalo|paloasema|poliisi|ambulanssi|brandkar|polis|fire|police)/)&&!has(/(^|\b)(sosiaali|kriisi)/))cards.push(`<div class="ans red"><h2>${T("notSoteT")}</h2><p>${T("notSoteP")}</p><div class="big">${big(T("l112"),"112")}</div><small>${src("https://www.vspelastuslaitos.fi","vspelastuslaitos.fi")} · ${src("https://poliisi.fi","poliisi.fi")}</small></div>`);
  if(sos){const r=rec("Varsinais-Suomen sosiaali- ja kriisipäivystyspuhelin");if(r)cards.push(`<div class="ans red"><h2>${T("sosT")}</h2><p>${T("sosP")}</p>${recCard(r)}${S(SRC+r.u,"varha.fi, "+r.n)}</div>`);}
  if(rtg&&cancel)cards.push(`<div class="ans"><h2>${T("rtgCT")}</h2><p>${T("rtgCP")}</p><div class="big">${big(T("rtgCL"),"02 313 3633")}</div><p>${T("rtgCH")}</p><p>${T("rtgFee")}</p>${S(RTG,"tyks.fi, Röntgenin ajanvaraus")}</div>`);
  else if(rtg)cards.push(`<div class="ans"><h2>${T("rtgT")}</h2><p>${T("rtgP")}</p><div class="big">${big(T("rtgL"),"02 313 3633")}</div><p>${T("rtgH")}</p>${S(RTG,"tyks.fi, Röntgenin ajanvaraus")}</div>`);
@@ -229,12 +230,22 @@ function vcard(r){
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-save]");if(!b)return;const r=BYNAME[b.dataset.save];if(r)vcard(r);});
 
 let CUR=null;
+const BAD=/^(paska|vittu|perkele|saatana|helvetti|kusi|kyrpa|perse|huora|fuck|shit)/;
 function run(keepShown,origin){
  const q=$("q").value.trim();
  if(!keepShown)shown=8;
  if(!D.length)return;
  if(!q){$("ans").innerHTML="";$("res").innerHTML="";$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent=T("count",D.length);CUR=null;return;}
  const t0=performance.now();
+ // pelkkä postinumero tai paikkakunta hakukentässä -> siirretään sijainniksi
+ if(!keepShown&&(/^\d{5}$/.test(q)||(GEO&&GEO.pl&&GEO.pl[fold(q)]))&&place(q)){
+  clearTimeout(tm);clearTimeout(tl);locIn.value=q;try{localStorage.setItem("ph-loc",q);}catch(e){}setLoc();$("q").value="";
+  const L=LOC.l+(LOC.m&&LOC.m!=LOC.l?", "+LOC.m:"");
+  $("ans").innerHTML=`<div class="ans"><h2>${esc(T("locSetT",L))}</h2><p>${T("locSetP")}</p><div class="pick">${T("chips").map(([l,v])=>`<button type="button" data-q="${esc(v)}">${esc(l)}</button>`).join("")}</div></div>`;
+  $("res").innerHTML="";$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent=T("answer")+" · "+L;
+  CUR={search_id:uuid(),q,sms:false,loc:L,n:0,answers:["Sijainti"],ms:Math.round(performance.now()-t0),lang:LANG,origin};queueSearch();return;}
+ if(q.length<3&&!/^\d+$/.test(q)){$("ans").innerHTML=`<div class="note">${T("tooShort")}</div>`;$("res").innerHTML="";$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent="";CUR=null;return;}
+ if(words(q).length&&words(q).every(w=>BAD.test(w))){$("ans").innerHTML="";$("res").innerHTML=`<div class="none">${esc(T("noresults",q))}</div>`;$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent=T("zero");CUR=null;return;}
  let qq=q,sms="";
  const mm=q.match(/toimipisteess[aä]\s+(.+?)\.(\s|$)/i);
  if(mm){sms=mm[1].trim().slice(0,120);qq=(/peru/i.test(q)?"peru ":"")+sms;}
@@ -242,6 +253,7 @@ function run(keepShown,origin){
  let R=app?{res:[],cards:[],here:null,hidden:0,noneIn:""}:search(qq);
  if(!app&&/(^|\b)(resepti|reseptin|recept|prescription)/.test(fold(qq))){const R2=search("terveysasema "+qq.replace(/\S*(resepti|recept|prescription)\S*|uusi\S*|fornya|renew\S*/gi," "));R={...R2,cards:R.cards};}
  const cards=R.cards;
+ if(!R.res.length&&!cards.length&&/(kirurg|poliklinik|erikoislaak|ortoped|kardiolog|neurolog|urolog|gynekolog|onkolog|ihotau|silmataut|korvataut|lahete|specialist|surgeon)/.test(fold(qq)))cards.push(`<div class="ans"><h2>${T("spT")}</h2><p>${T("spP")}</p><small>${src("https://www.tyks.fi","tyks.fi")}</small></div>`);
  const sv=SVW.test(fold(q));
  if(LANG!="fi"&&(R.res.length||cards.length))cards.unshift(`<div class="note">${T("dataNote")}</div>`);
  if(R.noneIn)cards.push(`<div class="none">${esc(T("noneIn",R.noneIn))}</div>`);
@@ -278,7 +290,7 @@ let REF=null;try{const u=new URL(location.href),l=(u.searchParams.get("l")||"").
 function push(ev){if(!LOG_ON)return;QUEUE.push({session_id:SESSION,device:DEVICE,...(REF?{ref:REF}:{}),...ev});clearTimeout(fT);fT=setTimeout(flush,QUEUE.length>=10?0:4000);}
 try{if(LOG_ON&&!sessionStorage.getItem("ph-v")){sessionStorage.setItem("ph-v","1");let rh=null;try{const r=document.referrer&&new URL(document.referrer);if(r&&r.host!==location.host)rh=r.hostname.toLowerCase().slice(0,100);}catch(e){}push({event:"visit",referrer_host:rh,lang:LANG});}}catch(e){}
 function queueSearch(){clearTimeout(sT);const C=CUR;if(!C)return;
- sT=setTimeout(()=>{const key=C.q+"|"+C.loc;if(key==lastLogged||C.q.length<2)return;lastLogged=key;C.logged=true;
+ sT=setTimeout(()=>{const key=C.q+"|"+C.loc;if(key==lastLogged||C.q.length<3)return;lastLogged=key;C.logged=true;
   push({event:"search",search_id:C.search_id,query:clean(C.q),location:C.loc,result_count:C.n,answers:C.answers,latency_ms:C.ms,lang:C.lang,sms:C.sms});
  },C.origin?0:1800);}
 function flush(useBeacon){if(!LOG_ON||!QUEUE.length)return;const batch=QUEUE.splice(0,25);
