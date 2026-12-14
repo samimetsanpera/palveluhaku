@@ -127,6 +127,10 @@ main h2{font-size:22px;margin:26px 0 6px}
 .fbthanks{margin:0;font-weight:650;color:var(--ok)}
 .share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
 .sh-t{font-weight:650;margin-right:4px}
-.sh-b{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid #8fe0b6;background:#f4fbf7;color:#0e3b2c;text-decoration:none;font:inherit;font-weight:600;cursor:pointer}
-.sh-b:hover{background:#dff5e9}.sh-m{font-size:14px}
+.sh-m{font-size:14px}
 .toplink{color:#fff;font-size:14px}
+.sh-i{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;color:#fff;text-decoration:none;padding:0}
+.sh-i svg{width:24px;height:24px;fill:currentColor}
+.sh-i:hover{filter:brightness(1.1)}
+.sh-native{background:#177a50}.sh-whatsapp{background:#128c4a}.sh-facebook{background:#1565d8}.sh-linkedin{background:#0a66c2}.sh-copy{background:#4a5a52}
+.fb .more{background:var(--acc);color:#fff;border:0}

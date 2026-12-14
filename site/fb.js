@@ -49,10 +49,16 @@ function share(box,where){
   ["whatsapp","WhatsApp","https://wa.me/?text="+encodeURIComponent(text+" "+u("whatsapp"))],
   ["facebook","Facebook","https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(u("facebook"))],
   ["linkedin","LinkedIn","https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(u("linkedin"))]];
+ const I={
+  native:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  whatsapp:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 2.9 2.9 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg>',
+  facebook:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1a23 23 0 0 0-2.5-.1c-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V22z"/></svg>',
+  linkedin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.1a4.2 4.2 0 0 1 3.8-2c4 0 4.8 2.6 4.8 6.1V21h-4v-5c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2M14 10.5a4.5 4.5 0 0 0-6.4-.4l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'};
  box.innerHTML=`<div class="share"><span class="sh-t">${esc(T("shareT"))}</span>
-  ${navigator.share?`<button type="button" class="sh-b" data-native>${esc(T("shareNative"))}</button>`:""}
-  ${links.map(([k,l,h])=>`<a class="sh-b" href="${esc(h)}" target="_blank" rel="noopener">${esc(l)}</a>`).join("")}
-  <button type="button" class="sh-b" data-copy>${esc(T("shareCopy"))}</button><span class="sh-m" role="status" aria-live="polite"></span></div>`;
+  ${navigator.share?`<button type="button" class="sh-i sh-native" data-native aria-label="${esc(T("shareNative"))}" title="${esc(T("shareNative"))}">${I.native}</button>`:""}
+  ${links.map(([k,l,h])=>`<a class="sh-i sh-${k}" href="${esc(h)}" target="_blank" rel="noopener" aria-label="${esc(T("shareOn",l))}" title="${esc(l)}">${I[k]}</a>`).join("")}
+  <button type="button" class="sh-i sh-copy" data-copy aria-label="${esc(T("shareCopy"))}" title="${esc(T("shareCopy"))}">${I.copy}</button><span class="sh-m" role="status" aria-live="polite"></span></div>`;
  const m=box.querySelector(".sh-m");
  const nb=box.querySelector("[data-native]");
  if(nb)nb.addEventListener("click",()=>navigator.share({title:"Parha",text,url:u(where||"jako")}).catch(()=>{}));
