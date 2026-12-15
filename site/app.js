@@ -17,6 +17,7 @@ const SYN=[["paloasema","palokunta","pelastusasema","pelastuslaitos","brandstati
  ["laboratorio","labra","naytteenotto","verikoe","verikokeet","verikokeeseen","laboratorium","blodprov","provtagning","laboratory","lab","blood"],
  ["neuvola","aitiysneuvola","lastenneuvola","raskaus","raskaana","vauva","radgivning","modraradgivning","barnradgivning","radgivningen","maternity","prenatal"],
  ["perheneuvola","familjeradgivning","familjeradgivningen"],
+ ["parisuhde","parisuhdeneuvonta","parisuhdeterapia","pariterapia","parisuhdeongelma","parisuhdeongelmat"],
  ["potilasasiavastaava","potilasasiamies","sosiaaliasiavastaava","valitus","muistutus","patientombud"],
  ["mielenterveys","masennus","ahdistus","psykiatria","mielenterveyspalvelut","terapia","mentalvard","psykisk","mental","depression","anxiety"],
  ["seksitauti","seksitaudit","sukupuolitauti","sukupuolitaudit","klamydia","tippuri","kuppa","kondylooma","sti","std","konssjukdom"],
@@ -44,7 +45,7 @@ const SYN=[["paloasema","palokunta","pelastusasema","pelastuslaitos","brandstati
  ["psykologi","psykologin","psykolog"]
 ];
 const SVW=/(^|\b)(tandlakare|tandvard|halsostation|halsocentral|lakare|radgivning|blodprov|provtagning|laboratorium|jour|akut|avboka|omboka|avbest|recept|mentalvard|hemvard|vaccination|familjeradgivning|patientombud|socialjour|pargas|abo|nadendal|reso|nystad|kimito|sagu|pemar|lundo|virmo|letala|gustavs|tovsala|vemo|poytis|nousis)\b/;
-const STOP=new Set(["ja","tai","on","en","mina","mun","minun","miten","mista","missa","mika","kuka","haluan","pitaa","voi","voin","voiko","kun","the","aika","ajan","aikaa","varaa","varata","varaus","ajanvaraus","numero","puhelin","puhelinnumero","soita","yhteystiedot","kiire","kiireellinen","kiireesti","hata","apua","jag","vill","min","tid","i","pa","och","till","a","an","the","to","my","want","for","appointment","need","centre","center","renew","uusiminen","uusia","uusinta","uusi","fornya"]);
+const STOP=new Set(["mihin","minne","mihinka","kenelle","kehen","keneen","mita","ottaa","otan","otetaan","yhteytta","yhteys","jos","minulla","mulla","mulle","minulle","soitan","soittaa","saan","saisin","loydan","loytyy","pitaisi","pitais","pitas","tarvitsen","tarvitsee","tarvii","onko","olla","ole","ei","se","sita","siihen","tama","nyt","kanssa","varten","joka","jossa","kuinka","osaa","auttaa","asia","asiassa","asiasta","ongelma","vaivaa","vaivaan","joku","jotain","ja","tai","on","en","mina","mun","minun","miten","mista","missa","mika","kuka","haluan","pitaa","voi","voin","voiko","kun","the","aika","ajan","aikaa","varaa","varata","varaus","ajanvaraus","numero","puhelin","puhelinnumero","soita","yhteystiedot","kiire","kiireellinen","kiireesti","hata","apua","jag","vill","min","tid","i","pa","och","till","a","an","the","to","my","want","for","appointment","need","centre","center","renew","uusiminen","uusia","uusinta","uusi","fornya"]);
 const fold=s=>String(s).toLowerCase().replace(/[åä]/g,"a").replace(/ö/g,"o").replace(/[^a-z0-9\- ]/g," ");
 const words=s=>fold(s).split(/[\s\-]+/).filter(Boolean).map(w=>w.length>6?w.replace(/(nen|sen)$/,"s"):w);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -155,7 +156,7 @@ const rec=n=>BYNAME[n];
 function recCard(r){if(!r)return "";const st=status(r);const up=upcoming(r);return `<div class="big">${(r.ph||[]).slice(0,2).map(p=>big(pLabel(r,p)||uName(r),p.n,r.n)).join("")}</div>${st?`<p><b>${esc(st.t)}</b></p>`:""}${up.length?`<div class="exc" role="note"><b>${T("exc")}</b><ul>${up.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}`;}
 const src=(u,t)=>`<a href="${esc(u)}" data-ev="source_click" data-unit="${esc(t)}">${esc(t)}</a>`;
 
-const SYMPTOM=/(^|\b)(kuume|ysk|flunss|nuha|kurkkukip|korvakip|korvatuleh|vatsatau|ripul|oksen|virtsatie|pissav|selkakip|paansar|ihottum|haava|nyrjah|murtum|allergi|oire|sairastu|kipea|feber|hosta|forkyl|ont i|fever|cough|symptom)/;
+const SYMPTOM=/(^|\b)(sydan|sydam|rytmihair|tykytt|tykytys|huimau|verenpain|kuume|ysk|flunss|nuha|kurkkukip|korvakip|korvatuleh|vatsatau|ripul|oksen|virtsatie|pissav|selkakip|paansar|ihottum|haava|nyrjah|murtum|allergi|oire|sairastu|kipea|feber|hosta|forkyl|ont i|fever|cough|symptom)/;
 const SEVERE=/(^|\b)(rintakip|hengenahdist|hengitysvaike|tajuton|tajunn|halvaus|aivoinfarkt|sydankohtau|verenvuot|myrkyty|itsetuho|brostsmart|andnod|chest pain|unconscious)/;
 function intents(qf,here,exp){
  if(!VS)return intentsRegion(qf,here,exp);
@@ -257,7 +258,9 @@ function search(q){
   if(STOP.has(t)||t.length<2)continue;
   if(/^(peru|peruu|peruut|perumi|perua|siirr|siirta|muuta|muutta|paase|sairas|kipea|avbok|omboka|avbest|cancel|reschedul|change)/.test(t))continue;
   keep.push(t);}
- const ex=keep.map(expand);
+ let ex=keep.map(expand);
+ if(ex.length>1&&!SYMPTOM.test(qf)&&!SEVERE.test(qf)){const hits=g=>D.some(r=>g.some(([v])=>r._nw.some(w=>wm(v,w))||r._kw.some(w=>wm(v,w))||r._dw.some(w=>wm(v,w))));
+  const ok=ex.filter(hits);if(ok.length&&ok.length<ex.length)ex=ok;}
  let res=[],hidden=0,noneIn="";
  if(ex.length){
   for(const r of D){
@@ -395,7 +398,9 @@ function showFb(){const box=$("fbbox");if(!box||!window.PH_FB)return;
 
 /* ---------------- tapahtumaloki (audit trail) ---------------- */
 const CFG=window.PH_CONFIG||{};
-const LOG_ON=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(CFG.supabaseUrl));
+const NOLOG=(()=>{try{return localStorage.getItem("parha_nolog")=="1";}catch(e){return false;}})();
+const DB_ON=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(CFG.supabaseUrl));
+const LOG_ON=!NOLOG&&!!(CFG.supabaseUrl&&CFG.supabaseAnonKey&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(CFG.supabaseUrl));
 function uuid(){return crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));}
 let SESSION;try{SESSION=sessionStorage.getItem("ph-s")||uuid();sessionStorage.setItem("ph-s",SESSION);}catch(e){SESSION=uuid();}
 const DEVICE=MOBILE?"mobile":"desktop";
@@ -409,7 +414,8 @@ try{if(LOG_ON&&!sessionStorage.getItem("ph-v")){sessionStorage.setItem("ph-v","1
 // luonnoksena (draft) vasta, kun käyttäjä vaihtaa toiseen hakuun tai poistuu sivulta.
 // Saman kirjoituksen välivaiheita (ham, hamm, hammas…) ei kirjata.
 let DRAFT=null,lastQ="";
-const rel=(a,b)=>{a=fold(a);b=fold(b);return a.startsWith(b)||b.startsWith(a);};
+// sama kirjoitus, jos toinen jatkaa toista tai alku on pääosin sama (kirjoitusvirheen korjaus keskeltä: "syämess" → "sydämess")
+const rel=(a,b)=>{a=fold(a);b=fold(b);if(a.startsWith(b)||b.startsWith(a))return true;let i=0;while(i<a.length&&i<b.length&&a[i]==b[i])i++;return i>=4&&i>=.6*Math.min(a.length,b.length);};
 function logSearch(C){if(!C||C.logged)return;C.logged=true;clearTimeout(sT);
  if(DRAFT&&DRAFT!==C&&!DRAFT.logged&&!rel(DRAFT.q,C.q))logDraft();
  if(DRAFT&&rel(DRAFT.q,C.q))DRAFT=null;
@@ -465,7 +471,7 @@ applyLang();
 /* ---------------- lataus ---------------- */
 const SUB=!VS?(REG.sub||{}):{"nauvo":"Parainen","korppoo":"Parainen","houtskari":"Parainen","inio":"Parainen","alastaro":"Loimaa","mellila":"Loimaa","halikko":"Salo","pernio":"Salo","kiikala":"Salo","suomusjarvi":"Salo","sarkisalo":"Salo","kisko":"Salo","kuusjoki":"Salo","muurla":"Salo","kalanti":"Uusikaupunki","pyhamaa":"Uusikaupunki","lokalahti":"Uusikaupunki","askainen":"Masku","lemu":"Masku","merimasku":"Naantali","rymattyla":"Naantali","velkua":"Naantali","piikkio":"Kaarina","littoinen":"Kaarina","tarvasjoki":"Lieto","vahto":"Rusko","mietoinen":"Mynämäki","ylane":"Pöytyä","dragsfjard":"Kemiönsaari","vastanfjard":"Kemiönsaari","kemio":"Kemiönsaari"};
 function muniOf(r){const nm=r.n.split(",").pop().trim();for(const m of MUNI)if(nm.startsWith(m.split(" ")[0]))return m;for(const w of words(nm))if(SUB[w])return SUB[w];for(const w of words(r.a||""))if(SUB[w])return SUB[w];return "";}
-const fromDb=()=>LOG_ON&&VS?fetch(CFG.supabaseUrl.replace(/\/$/,"")+"/rest/v1/rpc/units_export",{method:"POST",headers:{"Content-Type":"application/json",apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+CFG.supabaseAnonKey},body:"{}"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.units||j.units.length<500)throw 0;DBUPD=j.updated;return j.units;}):Promise.reject();
+const fromDb=()=>DB_ON&&VS?fetch(CFG.supabaseUrl.replace(/\/$/,"")+"/rest/v1/rpc/units_export",{method:"POST",headers:{"Content-Type":"application/json",apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+CFG.supabaseAnonKey},body:"{}"}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(!j.units||j.units.length<500)throw 0;DBUPD=j.updated;return j.units;}):Promise.reject();
 let DBUPD=null;
 Promise.all([fromDb().catch(()=>fetch("data/units.json").then(r=>r.json())),fetch("data/geo.json").then(r=>r.json()),fetch("data/meta.json").then(r=>r.json()).catch(()=>null)]).then(([u,g,meta])=>{
  GEO=g;setLoc();

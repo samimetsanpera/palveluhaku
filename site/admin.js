@@ -67,3 +67,8 @@ async function load(){
   tbl("changes",[["Aika",r=>dt(r.changed_at)],["Toimipiste",r=>r.name],["Muutos",r=>({added:"lisätty",updated:"muuttunut",removed:"poistettu"})[r.change]||r.change],["Mitä muuttui",r=>Object.keys(r.diff||{}).join(", ")]],s.data_changes||[]);
  }catch(e){$("gen").textContent="";$("err").textContent="Tilaston lataus epäonnistui.";}}
 })();
+
+// omat testihaut pois tilastosta: ylläpitäjän selain merkitään (sama osoite kuin hakusivu)
+(()=>{const c=$("nolog");if(!c)return;
+ try{if(localStorage.getItem("parha_nolog")===null&&S)localStorage.setItem("parha_nolog","1");c.checked=localStorage.getItem("parha_nolog")=="1";}catch(e){}
+ c.addEventListener("change",()=>{try{localStorage.setItem("parha_nolog",c.checked?"1":"0");}catch(e){}});})();
