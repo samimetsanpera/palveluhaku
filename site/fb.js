@@ -33,7 +33,7 @@ function mount(box,ctx){
   if(!ON){msg.textContent=T("fbOff");return;}
   const c=ctx(),btn=f.querySelector("button");btn.disabled=true;msg.textContent=T("fbSending");
   const body={f:{session_id:sess(),search_id:c.search_id||null,kind:c.kind,rating:+r.value,query:c.query||null,
-   comment:f.querySelector("textarea").value.slice(0,1000)||null,lang:lang(),device:matchMedia("(max-width:760px)").matches?"mobile":"desktop",ref:ref(),region:(window.PARHA_REGION&&window.PARHA_REGION.id)||"vs"}};
+   comment:f.querySelector("textarea").value.slice(0,1000)||null,lang:lang(),device:matchMedia("(max-width:760px)").matches?"mobile":"desktop",ref:ref(),region:REGID()}};
   try{const res=await fetch(C.supabaseUrl+"/rest/v1/rpc/submit_feedback",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey},body:JSON.stringify(body)});
    const ok=res.ok&&(await res.json())===true;
    if(ok){f.innerHTML=`<p class="fbthanks" role="status">${esc(T("fbThanks"))}</p>`;box.dataset.sent=c.search_id||"page";}
@@ -49,7 +49,7 @@ function quick(box,ctx,more){
   box.querySelectorAll("button[data-h]").forEach(x=>x.disabled=true);
   if(!ON){msg.textContent=T("fbOff");return;}
   const body={f:{session_id:sess(),search_id:c.search_id||null,kind:c.kind,helpful:b.dataset.h=="1",query:c.query||null,
-   lang:lang(),device:matchMedia("(max-width:760px)").matches?"mobile":"desktop",ref:ref(),region:(window.PARHA_REGION&&window.PARHA_REGION.id)||"vs"}};
+   lang:lang(),device:matchMedia("(max-width:760px)").matches?"mobile":"desktop",ref:ref(),region:REGID()}};
   try{const res=await fetch(C.supabaseUrl+"/rest/v1/rpc/submit_feedback",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey},body:JSON.stringify(body)});
    if(res.ok&&(await res.json())===true){box.innerHTML=`<div class="qf"><span class="qfq" role="status">${esc(T("qfThanks"))}</span><button type="button" class="qfmore">${esc(T("qfMore"))}</button></div>`;
     box.querySelector(".qfmore").addEventListener("click",()=>more&&more());}
@@ -57,6 +57,7 @@ function quick(box,ctx,more){
   catch(e){msg.textContent=T("qfFail");box.querySelectorAll("button[data-h]").forEach(x=>x.disabled=false);}
  }));}
 
+const REGID=()=>(window.PARHA_REGION&&window.PARHA_REGION.id)||(new URLSearchParams(location.search).get("r")=="pir"?"pir":"vs");
 function share(box,where){
  const base=location.origin+location.pathname.replace(/[^/]*$/,"");
  const u=k=>base+"?l=jako-"+k;

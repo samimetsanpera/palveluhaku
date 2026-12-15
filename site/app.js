@@ -225,14 +225,18 @@ function intentsRegion(qf,here,exp){
  if(sos&&so)cards.push(`<div class="ans red"><h2>${T("sosT")}</h2><p>${T("sosP")}</p>${recCard(so)}${S()}</div>`);
  else if(mh&&!cancel)cards.push(`<div class="ans"><h2>${T("mhT")}</h2><p>${T("mhP")}</p>${so?recCard(so):""}${S()}</div>`);
  const labCard=()=>`<div class="big">${big(T("labL"),REG.lab.phone,"Fimlab")}</div><small>${T("source")}: ${src(REG.lab.url,REG.lab.label)}</small>`;
- const dentUnit=mu?D.find(r=>REG.dentRe.test(r.n)&&r.ph&&r.ph.length&&r._ms.includes(mu)):null;
+ const dentUnit=mu?D.find(r=>REG.dentRe.test(r.n)&&!/kuulovamm|puhevamm/i.test(r.n)&&r.ph&&r.ph.length&&r._ms.includes(mu)):null;
  const dentCard=()=>dentUnit?recCard(dentUnit):`<p><small>${T("dentLoc")}</small></p>`;
  const ru=unit(REG.rtg);
  if(cancel){
   if(lab)cards.push(`<div class="ans"><h2>${T("labCT")}</h2><p>${T("labCP")}</p>${labCard()}</div>`);
   else if(dent)cards.push(`<div class="ans"><h2>${T("dentT")}</h2><p>${T("dentP")}</p>${dentCard()}${S()}</div>`);
   else if(rtg&&ru)cards.push(`<div class="ans"><h2>${T("rtgT")}</h2><p>${T("rtgP")}</p>${recCard(ru)}${S()}</div>`);
-  else cards.push(`<div class="ans"><h2>${T("canT")}</h2><p>${T("canP",near)}</p><div class="big">${big(T("advL"),REG.advice)}</div><p><small>${T("canApp")}</small></p>${here?"":`<small>${T("addLoc")}</small>`}</div>`);
+  else{const rest=qf.replace(/\b(peru\w*|siirr\w*|siirta\w*|muuta\w*|aika|ajan|aikaa|tai|en|paase|cancel\w*|reschedul\w*|change|an|my|appointment)\b/g,"").trim();
+   const btns=list=>`<div class="pick">${list.map(([l,q])=>`<button type="button" data-q="${esc(q)}">${esc(l)}</button>`).join("")}</div>`;
+   const dn=dentUnit&&dentUnit.ph&&dentUnit.ph[0];
+   cards.push(rest?`<div class="ans"><h2>${T("canT")}</h2><p>${T("canP",near)}</p><div class="big">${big(T("advL"),REG.advice)}</div>${here?"":`<small>${T("addLoc")}</small>`}</div>`
+   :`<div class="ans"><h2>${T("canT")}</h2><p><b>${T("canQuick")}</b></p><div class="big">${dn?big(T("dentT")+", "+mu,dn.n,dentUnit.n):""}${big(T("labL"),REG.lab.phone,"Fimlab")}${ru&&ru.ph&&ru.ph[0]?big(T("rtgT"),ru.ph[0].n,ru.n):""}${big(T("advL"),REG.advice)}</div>${dn?"":`<p>${T("dentLoc")}</p>`}<p>${T("canOther")}</p>${btns(T("svc").filter(x=>!/röntgen|laboratorio/.test(x[1])))}<p><small>${T("canApp")}</small></p></div>`);}
  }else{
   if(lab)cards.push(`<div class="ans"><h2>${T("labT")}</h2><p>${T("labP",near)}</p>${labCard()}</div>`);
   if(dent)cards.push(`<div class="ans"><h2>${T("dentT")}</h2><p>${T("dentP")}</p>${dentCard()}${S()}</div>`);
