@@ -3,6 +3,9 @@
 "use strict";
 window.PH_I18N = {
 fi: {
+  laT:"Tuloksia on paljon. Missä olet?", laGps:"Käytä sijaintiani", laPc:"Anna postinumero tai paikkakunta",
+  canQuick:"Yleisimmät numerot", canOther:"Muu palvelu:", canTs:"Terveysaseman numero löytyy, kun annat sijainnin.",
+  qfQ:"Löysitkö etsimäsi?", qfYes:"Kyllä", qfNo:"En", qfThanks:"Kiitos!", qfMore:"Anna tähdet ja kommentti", qfFail:"Palautteen lähetys epäonnistui.",
   locSetT:l=>`Sijainniksi asetettiin ${l}`, locSetP:"Mitä palvelua etsit? Valitse alta tai kirjoita hakukenttään.",
   tooShort:"Kirjoita vähintään kolme kirjainta.",
   spT:"Erikoissairaanhoito", spP:"Erikoislääkärin vastaanotolle, kuten Tyksin poliklinikoille, tarvitset yleensä lähetteen. Tyksin poliklinikoiden yhteystiedot eivät vielä ole tässä haussa, joten katso ne tyks.fi-sivuilta tai kysy omalta terveysasemaltasi.",
@@ -50,7 +53,7 @@ fi: {
   opensTomorrow:t=>`Suljettu nyt, avautuu huomenna klo ${t}`, opensDay:(d,t)=>`Suljettu nyt, avautuu ${d} klo ${t}`, closedNow:"Suljettu nyt",
   days:["su","ma","ti","ke","to","pe","la"],
   source:"Lähde",
-  chips:[["Peru tai siirrä aika","peru aika"],["Päivystys","päivystys"],["Terveysasema","terveysasema"],["Hammaslääkäri","hammaslääkäri"],["Laboratorio","laboratorio"],["Röntgen","röntgen"],["Neuvola","neuvola"],["Reseptin uusiminen","reseptin uusiminen"],["Mielenterveys","mielenterveys"],["Sosiaalipäivystys","sosiaalipäivystys"]],
+  chips:[["Päivystys","päivystys"],["Terveysasema","terveysasema"],["Hammaslääkäri","hammaslääkäri"],["Laboratorio","laboratorio"],["Peru tai siirrä aika","peru aika"],["Röntgen","röntgen"],["Neuvola","neuvola"],["Reseptin uusiminen","reseptin uusiminen"],["Mielenterveys","mielenterveys"],["Sosiaalipäivystys","sosiaalipäivystys"]],
   svc:[["Röntgen","peru röntgen"],["Laboratorio","peru laboratorio"],["Hammashoito","peru hammaslääkäri"],["Terveysasema","peru terveysasema"],["Neuvola","peru neuvola"],["Mielenterveys","peru mielenterveys"],["Fysioterapia","peru fysioterapia"]],
   urgT:"Kiireellinen apu", urgP:"Soita ennen kuin lähdet päivystykseen. Hengenvaarassa soita heti 112.",
   l112:"Hätänumero", l116:"Päivystysapu, ympäri vuorokauden", l16:"Alle 16-vuotiaiden päivystysapu, ympäri vuorokauden",
@@ -80,6 +83,9 @@ fi: {
   appSvc:[["Terveysasema","peru terveysasema"],["Hammashoito","peru hammaslääkäri"],["Laboratorio","peru laboratorio"],["Röntgen","peru röntgen"],["Neuvola","peru neuvola"]]
 },
 sv: {
+  laT:"Många resultat. Var är du?", laGps:"Använd min plats", laPc:"Ange postnummer eller ort",
+  canQuick:"Vanligaste numren", canOther:"Annan tjänst:", canTs:"Hälsostationens nummer visas när du anger plats.",
+  qfQ:"Hittade du det du sökte?", qfYes:"Ja", qfNo:"Nej", qfThanks:"Tack!", qfMore:"Ge stjärnor och kommentar", qfFail:"Responsen kunde inte skickas.",
   locSetT:l=>`Platsen sattes till ${l}`, locSetP:"Vilken tjänst söker du? Välj nedan eller skriv i sökfältet.",
   tooShort:"Skriv minst tre bokstäver.",
   spT:"Specialiserad sjukvård", spP:"Till specialistläkare, t.ex. ÅUCS poliklinikerna, behöver du oftast remiss. Poliklinikernas kontaktuppgifter finns ännu inte i denna sökning, se tyks.fi eller fråga din hälsostation.",
@@ -127,7 +133,7 @@ sv: {
   opensTomorrow:t=>`Stängt nu, öppnar i morgon kl. ${t}`, opensDay:(d,t)=>`Stängt nu, öppnar ${d} kl. ${t}`, closedNow:"Stängt nu",
   days:["sö","må","ti","on","to","fr","lö"],
   source:"Källa",
-  chips:[["Avboka eller flytta tid","peru aika"],["Jour","päivystys"],["Hälsostation","terveysasema"],["Tandläkare","hammaslääkäri"],["Laboratorium","laboratorio"],["Röntgen","röntgen"],["Rådgivning","neuvola"],["Förnya recept","reseptin uusiminen"],["Psykisk hälsa","mielenterveys"],["Socialjour","sosiaalipäivystys"]],
+  chips:[["Jour","päivystys"],["Hälsostation","terveysasema"],["Tandläkare","hammaslääkäri"],["Laboratorium","laboratorio"],["Avboka eller flytta tid","peru aika"],["Röntgen","röntgen"],["Rådgivning","neuvola"],["Förnya recept","reseptin uusiminen"],["Psykisk hälsa","mielenterveys"],["Socialjour","sosiaalipäivystys"]],
   svc:[["Röntgen","peru röntgen"],["Laboratorium","peru laboratorio"],["Tandvård","peru hammaslääkäri"],["Hälsostation","peru terveysasema"],["Rådgivning","peru neuvola"],["Psykisk hälsa","peru mielenterveys"],["Fysioterapi","peru fysioterapia"]],
   urgT:"Brådskande hjälp", urgP:"Ring innan du åker till jouren. Vid livsfara ring genast 112.",
   l112:"Nödnummer", l116:"Jourhjälpen, dygnet runt", l16:"Jourhjälpen för under 16-åringar, dygnet runt",
@@ -157,6 +163,9 @@ sv: {
   appSvc:[["Hälsostation","peru terveysasema"],["Tandvård","peru hammaslääkäri"],["Laboratorium","peru laboratorio"],["Röntgen","peru röntgen"],["Rådgivning","peru neuvola"]]
 },
 en: {
+  laT:"Lots of results. Where are you?", laGps:"Use my location", laPc:"Enter postcode or town",
+  canQuick:"Most common numbers", canOther:"Other service:", canTs:"Your health centre's number appears once you add a location.",
+  qfQ:"Did you find what you were looking for?", qfYes:"Yes", qfNo:"No", qfThanks:"Thanks!", qfMore:"Add stars and a comment", qfFail:"Sending feedback failed.",
   locSetT:l=>`Location set to ${l}`, locSetP:"Which service are you looking for? Pick one below or type in the search box.",
   tooShort:"Type at least three letters.",
   spT:"Specialised care", spP:"You usually need a referral to see a specialist, such as at the Tyks outpatient clinics. The clinics are not yet included in this search, so see tyks.fi or ask your health centre.",
@@ -204,7 +213,7 @@ en: {
   opensTomorrow:t=>`Closed now, opens tomorrow at ${t}`, opensDay:(d,t)=>`Closed now, opens ${d} at ${t}`, closedNow:"Closed now",
   days:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
   source:"Source",
-  chips:[["Cancel or change an appointment","peru aika"],["Emergency care","päivystys"],["Health centre","terveysasema"],["Dentist","hammaslääkäri"],["Laboratory","laboratorio"],["X-ray","röntgen"],["Maternity & child clinic","neuvola"],["Renew a prescription","reseptin uusiminen"],["Mental health","mielenterveys"],["Social emergency","sosiaalipäivystys"]],
+  chips:[["Emergency care","päivystys"],["Health centre","terveysasema"],["Dentist","hammaslääkäri"],["Laboratory","laboratorio"],["Cancel or change an appointment","peru aika"],["X-ray","röntgen"],["Maternity & child clinic","neuvola"],["Renew a prescription","reseptin uusiminen"],["Mental health","mielenterveys"],["Social emergency","sosiaalipäivystys"]],
   svc:[["X-ray","peru röntgen"],["Laboratory","peru laboratorio"],["Dental care","peru hammaslääkäri"],["Health centre","peru terveysasema"],["Child clinic","peru neuvola"],["Mental health","peru mielenterveys"],["Physiotherapy","peru fysioterapia"]],
   urgT:"Urgent help", urgP:"Call before you go to emergency care. If life is in danger, call 112 immediately.",
   l112:"Emergency number", l116:"Medical helpline, 24/7", l16:"Medical helpline for under 16s, 24/7",

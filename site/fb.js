@@ -41,6 +41,22 @@ function mount(box,ctx){
   catch(err){msg.textContent=T("fbFail");btn.disabled=false;}});
  return f;}
 
+// pikapalaute: "Löysitkö etsimäsi? 👍 Kyllä / 👎 En" -> kiitos + linkki tähtiin
+function quick(box,ctx,more){
+ box.innerHTML=`<div class="qf"><span class="qfq">${esc(T("qfQ"))}</span><button type="button" data-h="1"><span aria-hidden="true">👍</span> ${esc(T("qfYes"))}</button><button type="button" data-h="0"><span aria-hidden="true">👎</span> ${esc(T("qfNo"))}</button><span class="fbm" role="status" aria-live="polite"></span></div>`;
+ box.querySelectorAll("button[data-h]").forEach(b=>b.addEventListener("click",async()=>{
+  const c=ctx(),msg=box.querySelector(".fbm");
+  box.querySelectorAll("button[data-h]").forEach(x=>x.disabled=true);
+  if(!ON){msg.textContent=T("fbOff");return;}
+  const body={f:{session_id:sess(),search_id:c.search_id||null,kind:c.kind,helpful:b.dataset.h=="1",query:c.query||null,
+   lang:lang(),device:matchMedia("(max-width:760px)").matches?"mobile":"desktop",ref:ref()}};
+  try{const res=await fetch(C.supabaseUrl+"/rest/v1/rpc/submit_feedback",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey},body:JSON.stringify(body)});
+   if(res.ok&&(await res.json())===true){box.innerHTML=`<div class="qf"><span class="qfq" role="status">${esc(T("qfThanks"))}</span><button type="button" class="qfmore">${esc(T("qfMore"))}</button></div>`;
+    box.querySelector(".qfmore").addEventListener("click",()=>more&&more());}
+   else{msg.textContent=T("qfFail");box.querySelectorAll("button[data-h]").forEach(x=>x.disabled=false);}}
+  catch(e){msg.textContent=T("qfFail");box.querySelectorAll("button[data-h]").forEach(x=>x.disabled=false);}
+ }));}
+
 function share(box,where){
  const base=location.origin+location.pathname.replace(/[^/]*$/,"");
  const u=k=>base+"?l=jako-"+k;
@@ -65,5 +81,5 @@ function share(box,where){
  box.querySelector("[data-copy]").addEventListener("click",()=>{const v=u("linkki");
   (navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>{m.textContent=T("shareCopied");setTimeout(()=>m.textContent="",2500);}).catch(()=>{m.textContent=v;});});
 }
-window.PH_FB={mount,share,T};
+window.PH_FB={mount,quick,share,T};
 })();

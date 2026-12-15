@@ -20,7 +20,7 @@ const SYN=[["paloasema","palokunta","pelastusasema","pelastuslaitos","brandstati
  ["paihde","paihteet","alkoholi","huumeet","paihdepalvelut","missbruk"],
  ["kotihoito","kotipalvelu","vanhus","ikaihmiset","ikaantyneet","omaishoito","hemvard"],
  ["sosiaalipaivystys","kriisipaivystyspuhelin","kriisipaivystys","kriisi","socialjour","crisis"],
- ["rokotus","rokote","influenssa","korona","rokotukset","vaccination","vaccin"],
+ ["rokotus","rokote","influenssa","korona","rokotukset","influenssarokotus","koronarokotus","rokotuksen","vaccination","vaccin"],
  ["fysioterapia","fysio","fysioterapeutti","kuntoutus","fysioterapi","physiotherapy","physio"],
  ["ehkaisyneuvola","ehkaisy","ehkaisyneuvonta","perhesuunnittelu","preventivmedel"],
  ["toimeentulotuki","toimeentulo","utkomststod"],
@@ -185,7 +185,8 @@ function intents(qf,here,exp){
  else if(cancel&&!rtg&&dent)cards.push(`<div class="ans"><h2>${T("dentCT")}</h2><p>${T("dentCP")}</p>${recCard(rec("Suun terveydenhuollon ajanvaraus"))}${S(SRC+"suun-terveydenhuollon-ajanvaraus","varha.fi, Suun terveydenhuollon ajanvaraus")}</div>`);
  else if(cancel&&!rtg){const rest=qf.replace(/\b(peru\w*|siirr\w*|siirta\w*|muuta\w*|aika|ajan|aikaa|tai|en|paase|sairas|kipea|avbok\w*|omboka|tid|min|cancel\w*|reschedul\w*|change|an|my|appointment)\b/g,"").trim();
   cards.push(rest?`<div class="ans"><h2>${T("canT")}</h2><p>${T("canP",near)}</p>${here?"":`<small>${T("addLoc")}</small>`}</div>`
-  :`<div class="ans"><h2>${T("canT")}</h2><p>${T("canAsk")}</p>${btns(T("svc"))}<small>${T("canApp")}</small></div>`);}
+  :(()=>{const dr=rec("Suun terveydenhuollon ajanvaraus"),dn=dr&&dr.ph&&dr.ph[0];const lb=k=>(T("svc").find(x=>x[1]==k)||[k])[0];
+   return `<div class="ans"><h2>${T("canT")}</h2><p><b>${T("canQuick")}</b></p><div class="big">${dn?big(lb("peru hammaslääkäri"),dn.n,dr.n):""}${big(lb("peru laboratorio"),"02 313 6321")}${big(lb("peru röntgen"),"02 313 3633")}</div>${here?"":`<p>${T("canTs")}</p>`}<p>${T("canOther")}</p>${btns(T("svc").filter(x=>!/röntgen|laboratorio|hammas/.test(x[1])))}<small>${T("canApp")}</small></div>`;})());}
  if(lab&&!cancel)cards.push(`<div class="ans"><h2>${T("labT")}</h2><p>${T("labP",near)}</p><div class="big">${big(T("labL"),"02 313 6321")}</div><small>${T("source")}: ${src(LAB,"tyks.fi, Laboratorio ja näytteenoton ajanvaraus")} · ${src("https://tyks.vihta.com/tykslab/#/home",T("labBook"))}</small></div>`);
  if(dent&&!cancel)cards.push(`<div class="ans"><h2>${T("dentT")}</h2><p>${T("dentP")}</p>${recCard(rec("Suun terveydenhuollon ajanvaraus"))}${S(SRC+"suun-terveydenhuollon-ajanvaraus","varha.fi, Suun terveydenhuollon ajanvaraus")}</div>`);
  if(res&&!cancel)cards.push(`<div class="ans"><h2>${T("resT")}</h2><p>${T("resP")}</p><p>${T("resP2")}</p><small>${T("source")}: ${src(RESEPTI,"varha.fi, Reseptipyynnöt ja reseptin uusinnat")}. ${T("resBelow")}</small></div>`);
@@ -280,7 +281,7 @@ function run(keepShown,origin){
  const q=$("q").value.trim();
  if(!keepShown)shown=8;
  if(!D.length)return;
- if(!q){if($("fbbox"))$("fbbox").hidden=true;$("ans").innerHTML="";$("res").innerHTML="";$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent=T("count",D.length);CUR=null;return;}
+ if(!q){if($("fbbox"))$("fbbox").hidden=true;$("ans").innerHTML="";$("res").innerHTML="";$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent=T("count",D.length);CUR=null;hideQf();return;}
  const t0=performance.now();
  // pelkkä postinumero tai paikkakunta hakukentässä -> siirretään sijainniksi
  if(!keepShown&&(/^\d{5}$/.test(q)||(GEO&&GEO.pl&&GEO.pl[fold(q)]))&&place(q)){
@@ -288,9 +289,9 @@ function run(keepShown,origin){
   const L=LOC.l+(LOC.m&&LOC.m!=LOC.l?", "+LOC.m:"");
   $("ans").innerHTML=`<div class="ans"><h2>${esc(T("locSetT",L))}</h2><p>${T("locSetP")}</p><div class="pick">${T("chips").map(([l,v])=>`<button type="button" data-q="${esc(v)}">${esc(l)}</button>`).join("")}</div></div>`;
   $("res").innerHTML="";$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent=T("answer")+" · "+L;
-  CUR={search_id:uuid(),q,sms:false,loc:L,n:0,answers:["Sijainti"],ms:Math.round(performance.now()-t0),lang:LANG,origin};queueSearch();return;}
- if(q.length<3&&!/^\d+$/.test(q)){$("ans").innerHTML=`<div class="note">${T("tooShort")}</div>`;$("res").innerHTML="";$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent="";CUR=null;return;}
- if(words(q).length&&words(q).every(w=>BAD.test(w))){$("ans").innerHTML="";$("res").innerHTML=`<div class="none">${esc(T("noresults",q))}</div>`;$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent=T("zero");CUR=null;return;}
+  CUR={search_id:uuid(),q,sms:false,loc:L,n:0,answers:["Sijainti"],ms:Math.round(performance.now()-t0),lang:LANG,origin};queueSearch();hideQf();return;}
+ if(q.length<3&&!/^\d+$/.test(q)){$("ans").innerHTML=`<div class="note">${T("tooShort")}</div>`;$("res").innerHTML="";$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent="";CUR=null;hideQf();return;}
+ if(words(q).length&&words(q).every(w=>BAD.test(w))){$("ans").innerHTML="";$("res").innerHTML=`<div class="none">${esc(T("noresults",q))}</div>`;$("res2").innerHTML="";$("more").hidden=true;$("wide").hidden=true;$("meta").textContent=T("zero");CUR=null;hideQf();return;}
  let qq=q,sms="";
  const mm=q.match(/toimipisteess[aä]\s+(.+?)\.(\s|$)/i);
  if(mm){sms=mm[1].trim().slice(0,120);qq=(/peru/i.test(q)?"peru ":"")+sms;}
@@ -306,6 +307,7 @@ function run(keepShown,origin){
  if(sms)cards.unshift(`<div class="ans"><h2>${esc(T("smsT",sms))}</h2><p>${T("smsP",/rontg|rtg/i.test(fold(sms)))}</p></div>`);
  if(app)cards.push(`<div class="ans"><h2>${T("appT")}</h2><p>${T("appP")}</p><div class="pick">${T("appSvc").map(([l,q])=>`<button type="button" data-q="${esc(q)}">${esc(l)}</button>`).join("")}</div></div>`);
  const ms=Math.max(1,Math.round(performance.now()-t0));
+ if(R.res.length>20&&!LOC&&!sms&&!app)cards.push(`<div class="locask" role="group" aria-label="${esc(T("laT"))}"><b>${T("laT")}</b><button type="button" data-la="gps">📍 ${T("laGps")}</button><button type="button" data-la="pc">${T("laPc")}</button></div>`);
  $("ans").innerHTML=cards.join("");
  const places=R.res.filter(r=>r.a),other=R.res.filter(r=>!r.a);
  const both=places.length&&other.length;
@@ -321,15 +323,21 @@ function run(keepShown,origin){
   const answers=[...$("ans").querySelectorAll("h2")].map(h=>h.textContent).slice(0,5);
   CUR={search_id:uuid(),q:sms?"[tekstiviesti] "+sms:(app?"[tekstiviesti ilman toimipistettä]":q),sms:!!(sms||app),loc:lbl,n:R.res.length,answers,ms,lang:LANG!="fi"?LANG:(sv?"sv":"fi"),origin};
   queueSearch();
-  showFb();
+  showFb();renderQf();
  }
 }
+// pikapalaute 👍/👎 heti vastauskorttien alla; tähdet ja kommentti sivun alaosassa
+let QFS=null;
+function hideQf(){const b=$("qfb");if(b){b.hidden=true;b.innerHTML="";}QFS=null;}
+function renderQf(){const box=$("qfb");if(!box||!window.PH_FB||!CUR)return;
+ if(QFS===CUR.search_id)return;QFS=CUR.search_id;box.hidden=false;
+ PH_FB.quick(box,()=>({kind:"search",search_id:CUR&&CUR.search_id,query:CUR?clean(CUR.q):null}),()=>{const fb=$("fbbox");FBOPEN=CUR&&CUR.search_id;if(fb){fb.hidden=false;fb.scrollIntoView({block:"center"});const r=fb.querySelector("input[type=radio]");if(r)r.focus();}});}
 // palaute hakutulosten alla: lomake pysyy, kun käyttäjä kirjoittaa siihen
-let FBQ=null;
+let FBQ=null,FBOPEN=null;
 function showFb(){const box=$("fbbox");if(!box||!window.PH_FB)return;
  if(box.contains(document.activeElement))return;
  const q=CUR&&CUR.q;if(!q){box.hidden=true;return;}
- box.hidden=false;
+ box.hidden=FBOPEN!==CUR.search_id;
  if(FBQ!==null&&box.querySelector("form")&&!box.dataset.sent)return;
  FBQ=CUR.search_id;delete box.dataset.sent;
  PH_FB.mount(box,()=>({kind:"search",search_id:CUR&&CUR.search_id,query:CUR?clean(CUR.q):null}));}
@@ -345,17 +353,33 @@ function clean(q){return String(q).replace(/\d{6}[-+A-Ya-y]\d{3}[0-9A-Ya-y]/g,"[
 let REF=null;try{const u=new URL(location.href),l=(u.searchParams.get("l")||"").toLowerCase();if(/^[a-z0-9-]{1,40}$/.test(l)){REF=l;sessionStorage.setItem("ph-ref",l);u.searchParams.delete("l");history.replaceState(null,"",u.pathname+u.search+u.hash);}else REF=sessionStorage.getItem("ph-ref");}catch(e){}
 function push(ev){if(!LOG_ON)return;QUEUE.push({session_id:SESSION,device:DEVICE,...(REF?{ref:REF}:{}),...ev});clearTimeout(fT);fT=setTimeout(flush,QUEUE.length>=10?0:4000);}
 try{if(LOG_ON&&!sessionStorage.getItem("ph-v")){sessionStorage.setItem("ph-v","1");let rh=null;try{const r=document.referrer&&new URL(document.referrer);if(r&&r.host!==location.host)rh=r.hostname.toLowerCase().slice(0,100);}catch(e){}push({event:"visit",referrer_host:rh,lang:LANG});}}catch(e){}
+// Haku kirjataan, kun käyttäjä "käynnistää" sen: Enter, aihenappi, vastauskortin nappi,
+// klikkaus tuloksiin tai 4 s tauko kirjoittamisessa. Muu kirjoitettu teksti kirjataan
+// luonnoksena (draft) vasta, kun käyttäjä vaihtaa toiseen hakuun tai poistuu sivulta.
+// Saman kirjoituksen välivaiheita (ham, hamm, hammas…) ei kirjata.
+let DRAFT=null,lastQ="";
+const rel=(a,b)=>{a=fold(a);b=fold(b);return a.startsWith(b)||b.startsWith(a);};
+function logSearch(C){if(!C||C.logged)return;C.logged=true;clearTimeout(sT);
+ if(DRAFT&&DRAFT!==C&&!DRAFT.logged&&!rel(DRAFT.q,C.q))logDraft();
+ if(DRAFT&&rel(DRAFT.q,C.q))DRAFT=null;
+ const key=C.q+"|"+C.loc;if(key==lastLogged||C.q.length<3)return;lastLogged=key;lastQ=C.q;
+ push({event:"search",search_id:C.search_id,query:clean(C.q),location:C.loc,result_count:C.n,answers:C.answers,latency_ms:C.ms,lang:C.lang,sms:C.sms});}
+function logDraft(){const d=DRAFT;DRAFT=null;
+ if(!d||d.logged||d.sms||d.q.length<3||(lastQ&&rel(lastQ,d.q)))return;d.logged=true;
+ push({event:"draft",search_id:d.search_id,query:clean(d.q),location:d.loc,result_count:d.n,lang:d.lang});}
 function queueSearch(){clearTimeout(sT);const C=CUR;if(!C)return;
- sT=setTimeout(()=>{const key=C.q+"|"+C.loc;if(key==lastLogged||C.q.length<3)return;lastLogged=key;C.logged=true;
-  push({event:"search",search_id:C.search_id,query:clean(C.q),location:C.loc,result_count:C.n,answers:C.answers,latency_ms:C.ms,lang:C.lang,sms:C.sms});
- },C.origin?0:1800);}
+ if(C.origin){logSearch(C);return;}
+ if(DRAFT&&!DRAFT.logged&&!rel(DRAFT.q,C.q))logDraft();
+ if(!(DRAFT&&!DRAFT.logged&&fold(DRAFT.q).length>fold(C.q).length&&rel(DRAFT.q,C.q)))DRAFT=C;
+ sT=setTimeout(()=>logSearch(C),4000);}
 function flush(useBeacon){if(!LOG_ON||!QUEUE.length)return;const batch=QUEUE.splice(0,25);
  const url=CFG.supabaseUrl+"/rest/v1/rpc/log_events",body=JSON.stringify({events:batch});
  try{fetch(url,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:CFG.supabaseAnonKey,Authorization:"Bearer "+CFG.supabaseAnonKey},body}).catch(()=>{});}catch(e){}
  if(QUEUE.length)setTimeout(flush,500);}
-addEventListener("pagehide",()=>{if(CUR&&!CUR.logged){clearTimeout(sT);const C=CUR;C.logged=true;push({event:"search",search_id:C.search_id,query:clean(C.q),location:C.loc,result_count:C.n,answers:C.answers,latency_ms:C.ms,lang:C.lang,sms:C.sms});}flush();});
+addEventListener("pagehide",()=>{clearTimeout(sT);logDraft();flush();});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden"){clearTimeout(sT);if(CUR&&!CUR.logged&&DRAFT!==CUR&&!(DRAFT&&rel(DRAFT.q,CUR.q)))DRAFT=CUR;logDraft();flush();}});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-ev]");if(!a)return;
- if(CUR&&!CUR.logged){clearTimeout(sT);CUR.origin="click";queueSearch();}
+ if(CUR&&!CUR.logged){CUR.origin="click";logSearch(CUR);}
  push({event:a.dataset.ev,search_id:CUR?CUR.search_id:null,unit:String(a.dataset.unit||"").slice(0,200)});});
 
 /* ---------------- tapahtumat ---------------- */
@@ -366,7 +390,9 @@ $("f").addEventListener("submit",e=>{e.preventDefault();submitSearch();});
 for(const el of [$("q"),locIn])el.addEventListener("keydown",e=>{if(e.key=="Enter"&&!e.isComposing){e.preventDefault();submitSearch();}});
 locIn.addEventListener("input",()=>{clearTimeout(tl);tl=setTimeout(()=>{try{localStorage.setItem("ph-loc",locIn.value.trim());}catch(e){}setLoc();run();},150);});
 $("chips").addEventListener("click",e=>{const b=e.target.closest("button[data-chip]");if(!b)return;$("q").value=b.dataset.chip;push({event:"chip_click",unit:b.dataset.chip});run(false,"chip");});
-$("ans").addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b)return;push({event:"answer_click",search_id:CUR&&CUR.search_id,unit:b.dataset.q});$("q").value=b.dataset.q;run(false,"answer");});
+$("ans").addEventListener("click",e=>{const la=e.target.closest("button[data-la]");
+ if(la){push({event:"locask_click",search_id:CUR&&CUR.search_id,unit:la.dataset.la});if(la.dataset.la=="gps")$("gps").click();else{locIn.focus();locIn.scrollIntoView({block:"center"});}return;}
+ const b=e.target.closest("button[data-q]");if(!b)return;if(CUR&&!CUR.logged){CUR.origin="click";logSearch(CUR);}push({event:"answer_click",search_id:CUR&&CUR.search_id,unit:b.dataset.q});$("q").value=b.dataset.q;run(false,"answer");});
 $("more").addEventListener("click",()=>{shown+=10;push({event:"more_click",search_id:CUR&&CUR.search_id});run(true);});
 $("wide").addEventListener("click",()=>{WIDE=!WIDE;push({event:"nearby_click",search_id:CUR&&CUR.search_id});run();});
 

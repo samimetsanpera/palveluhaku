@@ -134,3 +134,12 @@ main h2{font-size:22px;margin:26px 0 6px}
 .sh-i:hover{filter:brightness(1.1)}
 .sh-native{background:#177a50}.sh-whatsapp{background:#128c4a}.sh-facebook{background:#1565d8}.sh-linkedin{background:#0a66c2}.sh-copy{background:#4a5a52}
 .fb .more{background:var(--acc);color:#fff;border:0}
+.qfb{margin:0 0 14px}
+.qf{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.qf .qfq{font-weight:600;margin-right:4px}
+.qf button{min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--hi);background:var(--card);color:var(--ink);font-size:15px;cursor:pointer}
+.qf button:hover{border-color:var(--acc2)}.qf button[disabled]{opacity:.55;cursor:default}
+.qf .fbm{margin:0}
+.locask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;margin-bottom:14px;border-radius:12px;background:var(--pale);border:1px solid var(--hi)}
+.locask b{flex:1 1 100%}
+.locask button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--hi);background:var(--card);color:var(--ink);font-size:15px;font-weight:500;cursor:pointer}
