@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://*.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Parha – paras haku Pirkanmaan sote-palveluihin</title>
+<meta name="description" content="Löydä Pirkanmaan sosiaali- ja terveyspalvelujen oikea numero, aukioloajat ja lähin toimipiste. Riippumaton demo, ei hyvinvointialueen virallinen palvelu.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Parha">
+<meta property="og:title" content="Parha – paras haku Pirkanmaan sote-palveluihin">
+<meta property="og:description" content="Oikea numero, aukioloajat ja lähin toimipiste nopeasti. Riippumaton palvelu, ei hyvinvointialueen virallinen sivusto.">
+<meta property="og:url" content="https://samimetsanpera.github.io/parha/pirkanmaa/">
+<meta property="og:image" content="https://samimetsanpera.github.io/parha/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Parha – paras haku sote-palveluihin">
+<meta property="og:locale" content="fi_FI">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Siirry sisältöön</a>
+<header class="top">
+ <div class="w">
+  <div class="bar"><a class="logo" href="./"><img src="../logo.svg" alt="" width="58" height="58"><span class="sr" data-i18n="home">Parha, etusivu: </span><span class="wm" aria-hidden="true"><span class="l1">par</span><span class="l2">ha</span></span><span class="tag"><span data-i18n="tag1">paras haku</span><br><span data-i18n="tag2">sote-palveluihin Pirkanmaalla</span></span></a><div class="bar-r"><div class="langs" id="langs" role="group" aria-label="Kieli / Språk / Language"></div><span data-i18n="indep">Riippumaton palvelu · ei hyvinvointialueen virallinen sivusto</span><a class="toplink" href="../palaute.html" data-i18n="fbLink">Anna palautetta</a></div></div>
+  <h1 data-i18n="h1">Mitä palvelua etsit?</h1>
+  <p class="l" data-i18n="lead">Kirjoita omin sanoin tai valitse alta. Lisää sijainti, niin lähimmät näkyvät ensin.</p>
+  <form class="sb" id="f" role="search">
+   <input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="Mitä etsit? Esim. hammaslääkäri" aria-label="Hae palvelua" aria-controls="res">
+   <div class="locw"><input id="loc" type="text" enterkeyhint="search" autocomplete="postal-code" placeholder="Postinumero tai paikkakunta" aria-label="Sijainti: postinumero tai paikkakunta"><button type="button" id="gps" class="gps" aria-label="Käytä sijaintiani" title="Käytä sijaintiani"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  </form>
+  <div class="where" id="where" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <div class="urg"><span><span data-i18n="u112">Hätätilanteessa</span> <a href="tel:112"><strong>112</strong></a></span><span><span data-i18n="u116">Päivystysapu</span> <a href="tel:116117"><strong>116117</strong></a> <span data-i18n="u24">(24/7)</span></span><span><span data-i18n="utyks">Pirhan vaihde (7–23)</span> <a href="tel:+3583311611"><strong>03 311 611</strong></a></span></div>
+ </div>
+</header>
+<main class="w" id="main" tabindex="-1">
+ <h2 class="sr" id="resh" data-i18n="resH">Hakutulokset</h2>
+ <p class="meta" id="meta" role="status" aria-live="polite" data-i18n="loading">Ladataan palvelutietoja…</p>
+ <div id="ans"></div>
+ <div id="qfb" class="qfb" hidden></div>
+ <div class="res" id="res"></div>
+ <div class="btns"><button class="more" id="more" hidden>Näytä lisää tuloksia</button><button class="more alt" id="wide" hidden></button></div>
+ <div id="res2"></div>
+ <section id="fbbox" class="fbbox" hidden aria-label="Palaute"></section>
+</main>
+<footer>
+ <div class="w">
+  <div id="share"></div>
+  <p><span data-i18n="foot1"></span> <span id="upd"></span> <span data-i18n="foot2"></span></p>
+  <p><span data-i18n="foot3"></span> <a href="../palaute.html" data-i18n="fbLink">Anna palautetta</a> · <a href="../tilasto.html?r=pir" data-i18n="stats">Julkinen tilasto</a> · <span data-i18n="geo"></span></p>
+ </div>
+</footer>
+<script src="region.js"></script>
+<script src="../config.js"></script>
+<script src="../i18n.js"></script>
+<script src="../fb.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

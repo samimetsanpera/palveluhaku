@@ -34,12 +34,12 @@ $("lf").addEventListener("submit",async e=>{e.preventDefault();$("lmsg").textCon
 $("logout").addEventListener("click",()=>{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);fetch(C.supabaseUrl+"/auth/v1/logout",{method:"POST",headers:H(S&&S.t)}).catch(()=>{});location.reload();});
 $("rf").addEventListener("submit",e=>{e.preventDefault();const v=$("rn").value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40);if(!v)return;$("rn").value=v;$("rl").textContent=location.origin+location.pathname.replace(/admin\.html$/,"")+"?l="+v;$("rc").hidden=false;});
 $("rc").addEventListener("click",()=>{navigator.clipboard&&navigator.clipboard.writeText($("rl").textContent).then(()=>{$("rc").textContent="Kopioitu";setTimeout(()=>$("rc").textContent="Kopioi",1500);});});
-$("refresh").addEventListener("click",load);$("days").addEventListener("change",load);
+$("refresh").addEventListener("click",load);$("days").addEventListener("change",load);$("reg").addEventListener("change",load);
 
 const tbl=(id,cols,rows)=>{$(id).innerHTML=rows.length?`<tr>${cols.map(c=>`<th>${esc(c[0])}</th>`).join("")}</tr>`+rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(c[1](r))}</td>`).join("")}</tr>`).join(""):`<tr><td>Ei tietoja tältä ajalta.</td></tr>`;};
 async function load(){
  $("err").textContent="";$("gen").textContent="Ladataan…";
- try{const tok=await fresh();if(!tok){$("dash").hidden=true;$("login").hidden=false;$("gen").textContent="";return;}const r=await fetch(C.supabaseUrl+"/rest/v1/rpc/admin_stats",{method:"POST",headers:H(tok),body:JSON.stringify({days:+$("days").value})});
+ try{const tok=await fresh();if(!tok){$("dash").hidden=true;$("login").hidden=false;$("gen").textContent="";return;}const r=await fetch(C.supabaseUrl+"/rest/v1/rpc/admin_stats",{method:"POST",headers:H(tok),body:JSON.stringify({days:+$("days").value,reg:$("reg").value})});
   if(r.status==401||r.status==403){$("dash").hidden=true;$("login").hidden=false;$("err").textContent="Tällä tunnuksella ei ole oikeutta tilastoon, tai kirjautuminen on vanhentunut.";localStorage.removeItem(KEY);return;}
   if(!r.ok)throw new Error(r.status);
   const s=await r.json(),t=s.totals||{};
@@ -48,10 +48,10 @@ async function load(){
   const v=s.visits||{};
   $("kpis").innerHTML=[[nf(v.visits),"käyntiä"],[nf(t.searches),"hakua"],[nf(t.sessions),"käyttökertaa"],[pct(t.searches-t.no_result,t.searches),"hauista tuotti tuloksen"],[nf(t.calls)+" / "+nf(t.sms),"soittoa / tekstiviestiä"],[nf(t.maps),"karttaa avattu"],[nf(t.saves),"yhteystietoa tallennettu"],[nf(t.sms_pasted),"liitettyä tekstiviestiä"],[pct(t.mobile,t.searches),"hauista puhelimella"],[nf(t.swedish),"ruotsinkielistä hakua"],[(t.avg_latency_ms??"–")+" ms","haun keskimääräinen kesto"]]
    .map(([b,l])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(l)}</span></div>`).join("");
-  fetch(C.supabaseUrl+"/rest/v1/rpc/admin_feedback",{method:"POST",headers:H(tok),body:JSON.stringify({days:+$("days").value})}).then(r=>r.ok?r.json():null).then(f=>{if(!f)return;const m=f.summary||{};
+  fetch(C.supabaseUrl+"/rest/v1/rpc/admin_feedback",{method:"POST",headers:H(tok),body:JSON.stringify({days:+$("days").value,reg:$("reg").value})}).then(r=>r.ok?r.json():null).then(f=>{if(!f)return;const m=f.summary||{};
    $("fbsum").textContent=(m.count?`${nf(m.count)} tähtiarviota, keskiarvo ${String(m.avg).replace(".",",")} / 5, kommentteja ${nf(m.with_comment)}. `:"Ei tähtiarvioita tältä ajalta. ")+`Löysitkö etsimäsi: 👍 ${nf(m.helpful_yes||0)} / 👎 ${nf(m.helpful_no||0)}`;
    tbl("fbt",[["Aika",r=>dt(r.created_at)],["Arvio",r=>r.rating?"★".repeat(r.rating)+"☆".repeat(5-r.rating):(r.helpful===true?"👍 löysi":r.helpful===false?"👎 ei löytänyt":"")],["Kommentti",r=>r.comment||""],["Haku",r=>r.query||(r.kind=="page"?"(palautesivu)":"")],["Kieli",r=>r.lang||""],["Laite",r=>r.device||""],["Linkki",r=>r.ref||""]],f.items||[]);}).catch(()=>{});
-  fetch(C.supabaseUrl+"/rest/v1/rpc/admin_drafts",{method:"POST",headers:H(tok),body:JSON.stringify({days:+$("days").value})}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;
+  fetch(C.supabaseUrl+"/rest/v1/rpc/admin_drafts",{method:"POST",headers:H(tok),body:JSON.stringify({days:+$("days").value,reg:$("reg").value})}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;
    $("drsum").textContent=`${nf(d.count||0)} kirjoitettua tekstiä, joita ei haettu.`;
    tbl("drtop",[["Teksti",r=>r.q],["Kertaa",r=>nf(r.n)],["Käyttökertoja",r=>nf(r.sessions)],["Tuloksia keskim.",r=>r.avg_results??""],["Viimeksi",r=>dt(r.last)]],d.top||[]);
    tbl("drrec",[["Aika",r=>dt(r.created_at)],["Teksti",r=>r.query||""],["Sijainti",r=>r.location||""],["Tuloksia",r=>r.result_count??""],["Laite",r=>r.device||""]],d.recent||[]);}).catch(()=>{});

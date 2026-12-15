@@ -6,7 +6,9 @@ const nf=n=>Number(n||0).toLocaleString("fi-FI");
 const pct=(a,b)=>b?Math.round(100*a/b)+" %":"–";
 const C=window.PH_CONFIG||{};
 if(!C.supabaseUrl||!C.supabaseAnonKey){$("st-meta").textContent="Tilastointia ei ole vielä otettu käyttöön.";return;}
-fetch(C.supabaseUrl+"/rest/v1/rpc/public_stats",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey},body:"{}"})
+const REGP=new URLSearchParams(location.search).get("r")=="pir"?"pir":"vs";
+if(REGP=="pir"){const h=document.querySelector("h1");if(h)h.textContent+=" – Pirkanmaa";}
+fetch(C.supabaseUrl+"/rest/v1/rpc/public_stats",{method:"POST",headers:{"Content-Type":"application/json",apikey:C.supabaseAnonKey,Authorization:"Bearer "+C.supabaseAnonKey},body:JSON.stringify({reg:REGP})})
 .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
 .then(s=>{
  const t=s.totals||{};
