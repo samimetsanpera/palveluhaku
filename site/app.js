@@ -13,7 +13,7 @@ if(!VS){MUNI=REG.muni||[];MSTEM=REG.mstem||{};}
 const SYN=[["paloasema","palokunta","pelastusasema","pelastuslaitos","brandstation","fire"],
  ["rontgen","rtg","kuvantaminen","radiologia","xray","x-ray","rontgenkuvaus","kuvaus","kuvantamis"],
  ["terveysasema","terveyskeskus","terkkari","laakari","sote-keskus","terveysasemat","halsostation","halsocentral","lakare","resepti","reseptin","recept","doctor","gp","prescription"],
- ["hammashoitola","hammaslaakari","hammas","hampaat","hammashoito","suunterveydenhuolto","hammaslaakarin","tandlakare","tandvard","tandklinik","dentist","dental","teeth"],
+ ["hammashoitola","hammaslaakari","hammas","hampaat","hammashoito","suunterveydenhuolto","hammaslaakarin","tandlakare","tandvard","tandklinik","dentist","dental","teeth","paikkaus","hampaanpaikkaus","reika","reikia","karies","hammassarky","hammaskipu","juurihoito","hammaskivi","viisaudenhammas","hammasproteesi","hammastarkastus","suuhygienisti","oikomishoito","hammasrauta","hampaanpoisto","plombi","fyllning","filling","toothache"],
  ["laboratorio","labra","naytteenotto","verikoe","verikokeet","verikokeeseen","laboratorium","blodprov","provtagning","laboratory","lab","blood"],
  ["neuvola","aitiysneuvola","lastenneuvola","raskaus","raskaana","vauva","radgivning","modraradgivning","barnradgivning","radgivningen","maternity","prenatal"],
  ["perheneuvola","familjeradgivning","familjeradgivningen"],
@@ -384,6 +384,7 @@ function run(keepShown,origin){
 let QFS=null;
 function hideQf(){const b=$("qfb");if(b){b.hidden=true;b.innerHTML="";}QFS=null;}
 function renderQf(){const box=$("qfb");if(!box||!window.PH_FB||!CUR)return;
+ if(!CUR.n&&!(CUR.answers&&CUR.answers.length)){hideQf();return;}
  if(QFS===CUR.search_id)return;QFS=CUR.search_id;box.hidden=false;
  PH_FB.quick(box,()=>({kind:"search",search_id:CUR&&CUR.search_id,query:CUR?clean(CUR.q):null}),()=>{const fb=$("fbbox");FBOPEN=CUR&&CUR.search_id;if(fb){fb.hidden=false;fb.scrollIntoView({block:"center"});const r=fb.querySelector("input[type=radio]");if(r)r.focus();}});}
 // palaute hakutulosten alla: lomake pysyy, kun käyttäjä kirjoittaa siihen
