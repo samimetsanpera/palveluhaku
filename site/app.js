@@ -260,7 +260,7 @@ function search(q){
   if(/^(peru|peruu|peruut|perumi|perua|siirr|siirta|muuta|muutta|paase|sairas|kipea|avbok|omboka|avbest|cancel|reschedul|change)/.test(t))continue;
   keep.push(t);}
  let ex=keep.map(expand);
- if(ex.length>1&&!SYMPTOM.test(qf)&&!SEVERE.test(qf)){const hits=g=>D.some(r=>g.some(([v])=>r._nw.some(w=>wm(v,w))||r._kw.some(w=>wm(v,w))||r._dw.some(w=>wm(v,w))));
+ if(ex.length>1&&!SYMPTOM.test(qf)&&!SEVERE.test(qf)){const hits=g=>D.some(r=>g.some(([v])=>r._nw.some(w=>wm(v,w))||r._sw.some(w=>LANG=="sv"?wm(v,w):v==w)||r._kw.some(w=>wm(v,w))||r._dw.some(w=>wm(v,w))));
   const ok=ex.filter(hits);if(ok.length&&ok.length<ex.length)ex=ok;}
  let res=[],hidden=0,noneIn="";
  if(ex.length){
@@ -270,6 +270,7 @@ function search(q){
     let best=0;
     for(const [v,k] of g){
      for(const w of r._nw){const s=wm(v,w)*k*10;if(s>best)best=s;}
+     for(const w of r._sw){const s=(LANG=="sv"?wm(v,w):(v==w?1:0))*k*10;if(s>best)best=s;}
      for(const w of r._kw){const s=wm(v,w)*k*5;if(s>best)best=s;}
      if(best<3)for(const w of r._dw){const s=wm(v,w)*k*2;if(s>best)best=s;}
     }
@@ -477,8 +478,8 @@ const fromDb=()=>DB_ON&&VS?fetch(CFG.supabaseUrl.replace(/\/$/,"")+"/rest/v1/rpc
 let DBUPD=null;
 Promise.all([fromDb().catch(()=>fetch("data/units.json").then(r=>r.json())),fetch("data/geo.json").then(r=>r.json()),fetch("data/meta.json").then(r=>r.json()).catch(()=>null)]).then(([u,g,meta])=>{
  GEO=g;setLoc();
- D=u.map(r=>{const m=r.m||muniOf(r);r._ms=(r.ms&&r.ms.length)?r.ms:(m?[m]:[]);r._nw=words(r.n+(r.sv&&r.sv.n?" "+r.sv.n:""));r._kw=words((r.kw||[]).join(" "));r._dw=words(r.d||"");r._rules=parseHours(r.h);BYNAME[r.n]=r;return r;});
- for(const r of D)for(const w of r._nw.concat(r._kw))VOC.set(w,1);
+ D=u.map(r=>{const m=r.m||muniOf(r);r._ms=(r.ms&&r.ms.length)?r.ms:(m?[m]:[]);r._nw=words(r.n);r._sw=r.sv&&r.sv.n?words(r.sv.n).filter(w=>!r._nw.includes(w)):[];r._kw=words((r.kw||[]).join(" "));r._dw=words(r.d||"").filter(w=>!STOP.has(w));r._rules=parseHours(r.h);BYNAME[r.n]=r;return r;});
+ for(const r of D)for(const w of r._nw.concat(r._kw,LANG=="sv"?r._sw:[]))VOC.set(w,1);
  for(const s of SYN)for(const w of s)VOC.set(w,1);
  const up=DBUPD||(meta&&meta.updated);if(up)UPD=new Date(up);
  applyLang();
