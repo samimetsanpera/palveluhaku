@@ -43,6 +43,9 @@ const SYN=[["paloasema","palokunta","pelastusasema","pelastuslaitos","brandstati
  ["sosiaalityo","sosiaalityontekija","sosiaalihuolto","aikuissosiaalityo","socialarbete"],
  ["kuljetuspalvelu","kuljetuspalvelut","taksi","fardtjanst"],
  ["adhd","neuropsykiatria","neuropsykiatrinen","neuropsykiatri","neuropsyk"],
+ ["neurologia","neurologian","neurologi","neurologinen","neuropoli","neurology"],
+ ["nefrologia","nefrologi","nefro","munuainen","munuais","munuaistauti","munuaistaudit","dialyysi","njure"],
+ ["korvataudit","knk","korvalaakari","korvanenakurkku","korva-nena-kurkku","korvatautien","kurkkutaudit"],
  ["psykologi","psykologin","psykolog"]
 ];
 const SVW=/(^|\b)(tandlakare|tandvard|halsostation|halsocentral|lakare|radgivning|blodprov|provtagning|laboratorium|jour|akut|avboka|omboka|avbest|recept|mentalvard|hemvard|vaccination|familjeradgivning|patientombud|socialjour|pargas|abo|nadendal|reso|nystad|kimito|sagu|pemar|lundo|virmo|letala|gustavs|tovsala|vemo|poytis|nousis)\b/;
@@ -138,6 +141,7 @@ renderChips();
 const cp=(a,b)=>{let i=0;while(i<a.length&&i<b.length&&a[i]==b[i])i++;return i;};
 function wm(q,w){
  if(q==w)return 1;
+ if(q.length<=6&&q.startsWith("korva")&&w.startsWith("korvau"))return 0;
  const c=cp(q,w),mn=Math.min(q.length,w.length);
  if(mn<=4)return (c==q.length&&q.length>=3&&w.length<=q.length+4)?.85:0;
  if(w.length<q.length){if(c==w.length&&c>=5&&w.length>=q.length-4)return .85;}
@@ -182,7 +186,7 @@ function intents(qf,here,exp){
  const near=here?T("nearSuffix"):"";
  const S=(u,t)=>`<small>${T("source")}: ${src(u,t)}</small>`;
  if(urg)cards.push(`<div class="ans red"><h2>${T("urgT")}</h2><p>${T("urgP")}</p><div class="big">${big(T("l112"),"112")}${big(T("l116"),"116117")}${big(T("l16"),"02 313 1420")}</div>${urgNow()}<p>${T("urgWhere")}</p><p>${T("urgSms")}</p>${S(PAIV,"tyks.fi, Aikuisten päivystys")}</div>`);
- const sym=has(SYMPTOM),sev=has(SEVERE);
+ const sym=has(SYMPTOM)&&!/poliklinik|(^|\b)poli\b/.test(qf),sev=has(SEVERE);
  if(sym||sev)cards.push(`<div class="ans${sev?" red":""}"><h2>${T(sev?"sevT":"symT")}</h2><p>${T(sev?"sevP":"symP")}</p><div class="big">${sev?big(T("l112"),"112"):""}${big(T("l116"),"116117")}</div><small>${src("https://www.omaolo.fi",T("symOmaolo"))}</small></div>`);
  const pol=has(/(^|\b)(poliisi|polis|police)/);
  if(has(/(^|\b)(palokun|pelastus|tulipalo|paloasema|palotarkast|brandkar|raddning|fire)/)&&!has(/(^|\b)(sosiaali|kriisi)/))cards.push(`<div class="ans"><h2>${T("resqT")}</h2><p>${T("resqP")}</p><div class="big">${big(T("l112"),"112")}</div><small>${src("https://www.varha.fi/fi/palvelut/pelastuspalvelut",T("resqL1"))} · ${src("https://www.varha.fi/fi/palvelut/pelastuspalvelut/varsinais-suomen-pelastuslaitoksen-yhteystiedot",T("resqL2"))}</small></div>`);
@@ -225,7 +229,7 @@ function intentsRegion(qf,here,exp){
  const sos=has(/(^|\b)(sosiaalipaiv|kriisipaiv|kriisi|crisis)/);
  const mh=has(/(^|\b)(mielenterv|masennu|masentu|ahdistu|paniikki|psyki|paihde|paihtei|alkoholi|huume|riippuvuu|mental|depression|anxiety)/);
  if(urg)cards.push(`<div class="ans red"><h2>${T("urgT")}</h2><p>${T("urgP")}</p><div class="big">${REG.urg.phones.map(([l,n])=>big(T(l),n)).join("")}</div><p>${T("urgWhere")}</p>${S()}</div>`);
- const sym=has(SYMPTOM),sev=has(SEVERE);
+ const sym=has(SYMPTOM)&&!/poliklinik|(^|\b)poli\b/.test(qf),sev=has(SEVERE);
  if(sym||sev)cards.push(`<div class="ans${sev?" red":""}"><h2>${T(sev?"sevT":"symT")}</h2><p>${T(sev?"sevP":"symP")}</p><div class="big">${sev?big(T("l112"),"112"):""}${big(T("l116"),"116117")}</div><small>${src("https://www.omaolo.fi",T("symOmaolo"))}</small></div>`);
  if(has(/(^|\b)(palokun|pelastus|tulipalo|paloasema|palotarkast|fire)/)&&!has(/(^|\b)(sosiaali|kriisi)/))cards.push(`<div class="ans"><h2>${T("resqT")}</h2><p>${T("resqP")}</p><div class="big">${big(T("l112"),"112")}</div>${S()}</div>`);
  if(has(/(^|\b)(poliisi|polis|police)/))cards.push(`<div class="ans"><h2>${T("polT")}</h2><p>${T("polP")}</p><div class="big">${big(T("l112"),"112")}</div><small>${src("https://poliisi.fi","poliisi.fi")}</small></div>`);
@@ -362,7 +366,8 @@ function run(keepShown,origin){
  if(!app&&SYMPTOM.test(fold(qq))&&!R.res.length){const R2=search("terveysasema "+qq.split(/\s+/).filter(w=>!SYMPTOM.test(fold(w))).join(" "));R={...R2,cards:R.cards};}
  if(!app&&/(^|\b)(resepti|reseptin|recept|prescription)/.test(fold(qq))){const R2=search("terveysasema "+qq.replace(/\S*(resepti|recept|prescription)\S*|uusi\S*|fornya|renew\S*/gi," "));R={...R2,cards:R.cards};}
  const cards=R.cards;
- if(((!R.res.length&&!cards.length)||/(^|\b)(adhd|neuropsyk)/.test(fold(qq)))&&/(adhd|neuropsyk|kirurg|poliklinik|erikoislaak|ortoped|kardiolog|neurolog|urolog|gynekolog|onkolog|ihotau|silmataut|korvataut|lahete|specialist|surgeon)/.test(fold(qq)))cards.push(`<div class="ans"><h2>${T("spT")}</h2><p>${T("spP")}</p>${!VS&&REG.advice?`<div class="big">${big(T("advL"),REG.advice)}</div>`:""}<small>${VS?src("https://www.tyks.fi","tyks.fi"):src(REG.src[0],REG.src[1])}</small></div>`);
+ const SPEC=/(adhd|neuropsyk|kirurg|poliklinik|(^|\b)poli\b|neuropoli|erikoislaak|ortoped|kardiolog|neurolog|nefro|munuai|dialyy|(^|\b)knk\b|korvataut|korva nena|kurkkutaut|urolog|gynekolog|onkolog|endokrin|gastro|keuhkotaut|reumatolog|ihotau|silmataut|lahete|specialist|surgeon)/;
+ if((!R.res.length&&!cards.length||/(^|\b)(adhd|neuropsyk)/.test(fold(qq))||!R.res.slice(0,3).some(r=>/poliklinik/i.test(r.n)))&&SPEC.test(fold(qq)))cards.push(`<div class="ans"><h2>${T("spT")}</h2><p>${T("spP")}</p>${!VS&&REG.advice?`<div class="big">${big(T("advL"),REG.advice)}</div>`:""}${VS?`<div class="big">${big(T("spVaihde"),"02 313 0000")}</div>`:""}<small>${VS?src("https://www.tyks.fi","tyks.fi"):src(REG.src[0],REG.src[1])}</small></div>`);
  const sv=SVW.test(fold(q));
  if(LANG!="fi"&&(R.res.length||cards.length))cards.unshift(`<div class="note">${T("dataNote")}</div>`);
  if(R.noneIn)cards.push(`<div class="none">${esc(T("noneIn",R.noneIn))}</div>`);
