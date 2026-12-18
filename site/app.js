@@ -155,6 +155,12 @@ function expand(t){
  return [...out];}
 const rec=n=>BYNAME[n];
 function recCard(r){if(!r)return "";const st=status(r);const up=upcoming(r);return `<div class="big">${(r.ph||[]).slice(0,2).map(p=>big(pLabel(r,p)||uName(r),p.n,r.n)).join("")}</div>${st?`<p><b>${esc(st.t)}</b></p>`:""}${up.length?`<div class="exc" role="note"><b>${T("exc")}</b><ul>${up.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}`;}
+const bk=(u,t)=>`<a class="bk" href="${esc(u)}" target="_blank" rel="noopener" data-ev="source_click" data-unit="${esc(t)}">${esc(t)} ↗</a>`;
+const VIHTA="https://tyks.vihta.com/tykslab/#/home",DENTEM="https://www.varha.fi/fi/palveluhakemisto/suun-terveydenhuollon-paivystys-kiirehoito-virka-aikana";
+const URGU=[["Turku","Päivystys Turku, Tyks T-sairaala"],["Salo","Salon päivystys, Tyks Salon sairaala"],["Loimaa","Loimaan päivystys, Tyks Loimaan sairaala"],["Uusikaupunki","Uudenkaupungin päivystys, Tyks Vakka-Suomen sairaala"]];
+function urgNow(){const o=URGU.map(([m,n])=>{const r=BYNAME[n],st=r&&status(r);return st&&st.o?`${esc(m)} (${esc(st.t.replace(/^[^,]*,\s*/,""))})`:null;}).filter(Boolean);return o.length?`<p><b>${T("nowOpen")}</b> ${o.join(" · ")}</p>`:"";}
+function dentEm(){return `<div class="em"><p><b>${T("dentEmT")}</b> ${T("dentEmH")}</p><div class="big">${big(T("dentEmL"),"02 313 1564")}</div></div>`;}
+function dentBox(){const r=rec("Suun terveydenhuollon ajanvaraus"),st=r&&status(r),closed=st&&!st.o;return closed?dentEm()+recCard(r):recCard(r)+dentEm();}
 const src=(u,t)=>`<a href="${esc(u)}" data-ev="source_click" data-unit="${esc(t)}">${esc(t)}</a>`;
 
 const SYMPTOM=/(^|\b)(borrelioo|borreli|punkki|puutiai|perapukam|hemorroid|sydan|sydam|rytmihair|tykytt|tykytys|huimau|verenpain|kuume|ysk|flunss|nuha|kurkkukip|korvakip|korvatuleh|vatsatau|ripul|oksen|virtsatie|pissav|selkakip|paansar|ihottum|haava|nyrjah|murtum|allergi|oire|sairastu|kipea|feber|hosta|forkyl|ont i|fever|cough|symptom)/;
@@ -175,7 +181,7 @@ function intents(qf,here,exp){
  const mu=here&&here.m?here.m:"";
  const near=here?T("nearSuffix"):"";
  const S=(u,t)=>`<small>${T("source")}: ${src(u,t)}</small>`;
- if(urg)cards.push(`<div class="ans red"><h2>${T("urgT")}</h2><p>${T("urgP")}</p><div class="big">${big(T("l112"),"112")}${big(T("l116"),"116117")}${big(T("l16"),"02 313 1420")}</div><p>${T("urgWhere")}</p><p>${T("urgSms")}</p>${S(PAIV,"tyks.fi, Aikuisten päivystys")}</div>`);
+ if(urg)cards.push(`<div class="ans red"><h2>${T("urgT")}</h2><p>${T("urgP")}</p><div class="big">${big(T("l112"),"112")}${big(T("l116"),"116117")}${big(T("l16"),"02 313 1420")}</div>${urgNow()}<p>${T("urgWhere")}</p><p>${T("urgSms")}</p>${S(PAIV,"tyks.fi, Aikuisten päivystys")}</div>`);
  const sym=has(SYMPTOM),sev=has(SEVERE);
  if(sym||sev)cards.push(`<div class="ans${sev?" red":""}"><h2>${T(sev?"sevT":"symT")}</h2><p>${T(sev?"sevP":"symP")}</p><div class="big">${sev?big(T("l112"),"112"):""}${big(T("l116"),"116117")}</div><small>${src("https://www.omaolo.fi",T("symOmaolo"))}</small></div>`);
  const pol=has(/(^|\b)(poliisi|polis|police)/);
@@ -187,14 +193,14 @@ function intents(qf,here,exp){
  if(rtg&&cancel)cards.push(`<div class="ans"><h2>${T("rtgCT")}</h2><p>${T("rtgCP")}</p><div class="big">${big(T("rtgCL"),"02 313 3633")}</div><p>${T("rtgCH")}</p><p>${T("rtgFee")}</p>${S(RTG,"tyks.fi, Röntgenin ajanvaraus")}</div>`);
  else if(rtg)cards.push(`<div class="ans"><h2>${T("rtgT")}</h2><p>${T("rtgP")}</p><div class="big">${big(T("rtgL"),"02 313 3633")}</div><p>${T("rtgH")}</p>${S(RTG,"tyks.fi, Röntgenin ajanvaraus")}</div>`);
  const btns=list=>`<div class="pick">${list.map(([l,q])=>`<button type="button" data-q="${esc(q)}">${esc(l)}</button>`).join("")}</div>`;
- if(cancel&&!rtg&&lab)cards.push(`<div class="ans"><h2>${T("labCT")}</h2><p>${T("labCP")}</p><div class="big">${big(T("labL"),"02 313 6321")}</div><p>${T("labCH")}</p>${S(LABN,"tyks.fi, Laboratorion ajanvaraus ja neuvonta")}</div>`);
+ if(cancel&&!rtg&&lab)cards.push(`<div class="ans"><h2>${T("labCT")}</h2><p>${T("labCP")}</p><div class="big">${big(T("labL"),"02 313 6321")}</div><p>${bk(VIHTA,T("labOnline"))}</p><p>${T("labCH")}</p>${S(LABN,"tyks.fi, Laboratorion ajanvaraus ja neuvonta")}</div>`);
  else if(cancel&&!rtg&&dent)cards.push(`<div class="ans"><h2>${T("dentCT")}</h2><p>${T("dentCP")}</p>${recCard(rec("Suun terveydenhuollon ajanvaraus"))}${S(SRC+"suun-terveydenhuollon-ajanvaraus","varha.fi, Suun terveydenhuollon ajanvaraus")}</div>`);
  else if(cancel&&!rtg){const rest=qf.replace(/\b(peru\w*|siirr\w*|siirta\w*|muuta\w*|aika|ajan|aikaa|tai|en|paase|sairas|kipea|avbok\w*|omboka|tid|min|cancel\w*|reschedul\w*|change|an|my|appointment)\b/g,"").trim();
   cards.push(rest?`<div class="ans"><h2>${T("canT")}</h2><p>${T("canP",near)}</p>${here?"":`<small>${T("addLoc")}</small>`}</div>`
   :(()=>{const dr=rec("Suun terveydenhuollon ajanvaraus"),dn=dr&&dr.ph&&dr.ph[0];const lb=k=>(T("svc").find(x=>x[1]==k)||[k])[0];
    return `<div class="ans"><h2>${T("canT")}</h2><p><b>${T("canQuick")}</b></p><div class="big">${dn?big(lb("peru hammaslääkäri"),dn.n,dr.n):""}${big(lb("peru laboratorio"),"02 313 6321")}${big(lb("peru röntgen"),"02 313 3633")}</div>${here?"":`<p>${T("canTs")}</p>`}<p>${T("canOther")}</p>${btns(T("svc").filter(x=>!/röntgen|laboratorio|hammas/.test(x[1])))}<small>${T("canApp")}</small></div>`;})());}
- if(lab&&!cancel)cards.push(`<div class="ans"><h2>${T("labT")}</h2><p>${T("labP",near)}</p><div class="big">${big(T("labL"),"02 313 6321")}</div><small>${T("source")}: ${src(LAB,"tyks.fi, Laboratorio ja näytteenoton ajanvaraus")} · ${src("https://tyks.vihta.com/tykslab/#/home",T("labBook"))}</small></div>`);
- if(dent&&!cancel)cards.push(`<div class="ans"><h2>${T("dentT")}</h2><p>${T("dentP")}</p>${recCard(rec("Suun terveydenhuollon ajanvaraus"))}${S(SRC+"suun-terveydenhuollon-ajanvaraus","varha.fi, Suun terveydenhuollon ajanvaraus")}</div>`);
+ if(lab&&!cancel)cards.push(`<div class="ans"><h2>${T("labT")}</h2><p>${T("labP",near)}</p><div class="big">${big(T("labL"),"02 313 6321")}</div><p>${bk(VIHTA,T("labOnline"))}</p><small>${T("source")}: ${src(LAB,"tyks.fi, Laboratorio ja näytteenoton ajanvaraus")}</small></div>`);
+ if(dent&&!cancel)cards.push(`<div class="ans"><h2>${T("dentT")}</h2><p>${T("dentP")}</p>${dentBox()}<small>${T("source")}: ${src(SRC+"suun-terveydenhuollon-ajanvaraus","varha.fi, Suun terveydenhuollon ajanvaraus")} · ${src(DENTEM,"varha.fi, Suun terveydenhuollon päivystys")}</small></div>`);
  if(res&&!cancel)cards.push(`<div class="ans"><h2>${T("resT")}</h2><p>${T("resP")}</p><p>${T("resP2")}</p><small>${T("source")}: ${src(RESEPTI,"varha.fi, Reseptipyynnöt ja reseptin uusinnat")}. ${T("resBelow")}</small></div>`);
  else if(ts&&!cancel&&!urg){const tku=mu=="Turku"?rec("Terveysasemien hoidon tarpeen arviointi ja neuvonta, Turku"):null;
   cards.push(`<div class="ans"><h2>${T("tsT")}</h2><p>${T("tsP",near)}</p>${tku?recCard(tku):""}${here?"":`<small>${T("tsLoc")}</small>`}</div>`);}

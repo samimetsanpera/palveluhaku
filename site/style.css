@@ -143,3 +143,5 @@ main h2{font-size:22px;margin:26px 0 6px}
 .locask{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;margin-bottom:14px;border-radius:12px;background:var(--pale);border:1px solid var(--hi)}
 .locask b{flex:1 1 100%}
 .locask button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--hi);background:var(--card);color:var(--ink);font-size:15px;font-weight:500;cursor:pointer}
+.bk{display:inline-block;padding:9px 14px;border-radius:10px;border:1px solid var(--acc);color:var(--acc2);font-weight:600;text-decoration:none;background:var(--card)}
+.ans .em{border-left:3px solid var(--acc);padding-left:10px;margin:10px 0}
