@@ -21,12 +21,13 @@ const SYN=[["paloasema","palokunta","pelastusasema","pelastuslaitos","brandstati
  ["potilasasiavastaava","potilasasiamies","sosiaaliasiavastaava","valitus","muistutus","patientombud"],
  ["mielenterveys","masennus","ahdistus","psykiatria","psykiatri","psykka","mielenterveyspalvelut","terapia","mentalvard","psykisk","mental","depression","anxiety"],
  ["seksitauti","seksitaudit","sukupuolitauti","sukupuolitaudit","klamydia","tippuri","kuppa","kondylooma","sti","std","konssjukdom"],
- ["paihde","paihteet","alkoholi","huumeet","paihdepalvelut","missbruk"],
+ ["paihde","paihteet","alkoholi","huumeet","paihdepalvelut","missbruk","viina","viinaa","juominen","humala"],
  ["kotihoito","kotipalvelu","vanhus","ikaihmiset","ikaantyneet","omaishoito","hemvard"],
+ ["paivystys","ensiapu","ensiapuun","ensiavun","ensiapua"],
  ["sosiaalipaivystys","kriisipaivystyspuhelin","kriisipaivystys","kriisi","socialjour","crisis"],
  ["rokotus","rokote","influenssa","korona","rokotukset","influenssarokotus","koronarokotus","rokotuksen","vaccination","vaccin"],
  ["fysioterapia","fysio","fysioterapeutti","kuntoutus","fysioterapi","physiotherapy","physio"],
- ["ehkaisyneuvola","ehkaisy","ehkaisyneuvonta","perhesuunnittelu","preventivmedel"],
+ ["ehkaisyneuvola","ehkaisy","ehkaisyneuvonta","perhesuunnittelu","preventivmedel","kierukka","kierukan","ehkaisykapseli","ehkaisypilleri","jalkiehkaisy"],
  ["toimeentulotuki","toimeentulo","utkomststod"],
  ["kouluterveydenhoitaja","kouluterveydenhuolto","opiskeluhuolto","koulu","skolhalsovard"],
  ["lastensuojelu","barnskydd","lastensuojeluilmoitus"],
@@ -49,7 +50,7 @@ const SYN=[["paloasema","palokunta","pelastusasema","pelastuslaitos","brandstati
  ["psykologi","psykologin","psykolog"]
 ];
 const SVW=/(^|\b)(tandlakare|tandvard|halsostation|halsocentral|lakare|radgivning|blodprov|provtagning|laboratorium|jour|akut|avboka|omboka|avbest|recept|mentalvard|hemvard|vaccination|familjeradgivning|patientombud|socialjour|pargas|abo|nadendal|reso|nystad|kimito|sagu|pemar|lundo|virmo|letala|gustavs|tovsala|vemo|poytis|nousis)\b/;
-const STOP=new Set(["mihin","minne","mihinka","kenelle","kehen","keneen","mita","ottaa","otan","otetaan","yhteytta","yhteys","jos","minulla","mulla","mulle","minulle","soitan","soittaa","saan","saisin","loydan","loytyy","pitaisi","pitais","pitas","tarvitsen","tarvitsee","tarvii","onko","olla","ole","ei","se","sita","siihen","tama","nyt","kanssa","varten","joka","jossa","kuinka","osaa","auttaa","asia","asiassa","asiasta","ongelma","vaivaa","vaivaan","joku","jotain","ja","tai","on","en","mina","mun","minun","miten","mista","missa","mika","kuka","haluan","pitaa","voi","voin","voiko","kun","the","aika","ajan","aikaa","varaa","varata","varaus","ajanvaraus","numero","puhelin","puhelinnumero","soita","yhteystiedot","kiire","kiireellinen","kiireesti","hata","apua","jag","vill","min","tid","i","pa","och","till","a","an","the","to","my","want","for","appointment","need","centre","center","renew","uusiminen","uusia","uusinta","uusi","fornya"]);
+const STOP=new Set(["poisto","laitto","asennus","asentaminen","mihin","minne","mihinka","kenelle","kehen","keneen","mita","ottaa","otan","otetaan","yhteytta","yhteys","jos","minulla","mulla","mulle","minulle","soitan","soittaa","saan","saisin","loydan","loytyy","pitaisi","pitais","pitas","tarvitsen","tarvitsee","tarvii","onko","olla","ole","ei","se","sita","siihen","tama","nyt","kanssa","varten","joka","jossa","kuinka","osaa","auttaa","asia","asiassa","asiasta","ongelma","vaivaa","vaivaan","joku","jotain","ja","tai","on","en","mina","mun","minun","miten","mista","missa","mika","kuka","haluan","pitaa","voi","voin","voiko","kun","the","aika","ajan","aikaa","varaa","varata","varaus","ajanvaraus","numero","puhelin","puhelinnumero","soita","yhteystiedot","kiire","kiireellinen","kiireesti","hata","apua","jag","vill","min","tid","i","pa","och","till","a","an","the","to","my","want","for","appointment","need","centre","center","renew","uusiminen","uusia","uusinta","uusi","fornya"]);
 const fold=s=>String(s).toLowerCase().replace(/[åä]/g,"a").replace(/ö/g,"o").replace(/[^a-z0-9\- ]/g," ");
 const words=s=>fold(s).split(/[\s\-]+/).filter(Boolean).map(w=>w.length>6?w.replace(/(nen|sen)$/,"s"):w);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -175,7 +176,7 @@ function intents(qf,here,exp){
  const cards=[];
  const cancel=has(/(^|\b)(peru|peruu|peruut|peruminen|perua|siirr|siirta|muuta|muutta|en paase|sairas|kipea|avbok|omboka|avbest|cancel|reschedul|change)/);
  const rtg=has(/(^|\b)(rontg|rtg|kuvant|radiolog|xray|x-ray|ad2|tc2|te4|magneet|ultraa|mri)/)||has(/\brontk/);
- const urg=has(/(^|\b)(paivyst|kiire|hata|akuutti|116117|sattui|onnettomuus|yolla|jour|akut|emergency|urgent)/)&&!has(/sosiaalipaiv|kriisi|hammaslaakaripaiv|socialjour/);
+ const urg=has(/(^|\b)(paivyst|ensiapu|ensiavu|tapaturm|forsta hjalp|first aid|kiire|hata|akuutti|116117|sattui|onnettomuus|yolla|jour|akut|emergency|urgent)/)&&!has(/sosiaalipaiv|kriisi|hammaslaakaripaiv|socialjour/);
  const lab=has(/(^|\b)(labra|laborator|naytteenot|verikoe|verikok|blodprov|provtag|lab|blood)/);
  const dent=has(/(^|\b)(hammas|hampa|suun|tand|dentist|dental)/);
  const ts=has(/(^|\b)(terveysasem|terveyskesk|terkkari|laakari|halsostation|halsocentral|lakare|doctor)/);
@@ -191,7 +192,7 @@ function intents(qf,here,exp){
  const pol=has(/(^|\b)(poliisi|polis|police)/);
  if(has(/(^|\b)(palokun|pelastus|tulipalo|paloasema|palotarkast|brandkar|raddning|fire)/)&&!has(/(^|\b)(sosiaali|kriisi)/))cards.push(`<div class="ans"><h2>${T("resqT")}</h2><p>${T("resqP")}</p><div class="big">${big(T("l112"),"112")}</div><small>${src("https://www.varha.fi/fi/palvelut/pelastuspalvelut",T("resqL1"))} · ${src("https://www.varha.fi/fi/palvelut/pelastuspalvelut/varsinais-suomen-pelastuslaitoksen-yhteystiedot",T("resqL2"))}</small></div>`);
  if(pol)cards.push(`<div class="ans"><h2>${T("polT")}</h2><p>${T("polP")}</p><div class="big">${big(T("l112"),"112")}</div><small>${src("https://poliisi.fi","poliisi.fi")}</small></div>`);
- const mh=has(/(^|\b)(mielenterv|masennu|masentu|ahdistu|paniikki|psyki|paihde|paihtei|alkoholi|huume|riippuvuu|uupumu|burnout|psykisk|missbruk|depression|anxiety|mental)/)&&!has(/(^|\b)(lasten|nuorten|koulu|opiskelu|perheneuvol)/);
+ const mh=has(/(^|\b)(mielenterv|masennu|masentu|ahdistu|paniikki|psyki|paihde|paihtei|alkoholi|viina|huume|riippuvuu|uupumu|burnout|psykisk|missbruk|depression|anxiety|mental)/)&&!has(/(^|\b)(lasten|nuorten|koulu|opiskelu|perheneuvol)/);
  if(mh&&!cancel)cards.push(`<div class="ans"><h2>${T("mhT")}</h2><p>${T("mhP")}</p><div class="big">${big(T("mhL"),"02 313 4242")}</div><p>${T("mhH")}</p><p>${T("mhCrisis")}</p><small>${T("mhSrc")}</small></div>`);
  if(sos){const r=rec("Varsinais-Suomen sosiaali- ja kriisipäivystyspuhelin");if(r)cards.push(`<div class="ans red"><h2>${T("sosT")}</h2><p>${T("sosP")}</p>${recCard(r)}${S(SRC+r.u,"varha.fi, "+r.n)}</div>`);}
  if(rtg&&cancel)cards.push(`<div class="ans"><h2>${T("rtgCT")}</h2><p>${T("rtgCP")}</p><div class="big">${big(T("rtgCL"),"02 313 3633")}</div><p>${T("rtgCH")}</p><p>${T("rtgFee")}</p>${S(RTG,"tyks.fi, Röntgenin ajanvaraus")}</div>`);
@@ -220,14 +221,14 @@ function intentsRegion(qf,here,exp){
  const unit=n=>n&&rec(n);
  const cancel=has(/(^|\b)(peru|peruu|peruut|peruminen|perua|siirr|siirta|muuta|muutta|en paase|avbok|omboka|cancel|reschedul|change)/);
  const rtg=has(/(^|\b)(rontg|rtg|kuvant|radiolog|xray|x-ray|magneet|ultraa|mri)/);
- const urg=has(/(^|\b)(paivyst|kiire|hata|akuutti|116117|acuta|sattui|onnettomuus|yolla|emergency|urgent)/)&&!has(/sosiaalipaiv|kriisi|hammaslaakaripaiv|hammaspaiv/);
+ const urg=has(/(^|\b)(paivyst|ensiapu|ensiavu|tapaturm|forsta hjalp|first aid|kiire|hata|akuutti|116117|acuta|sattui|onnettomuus|yolla|emergency|urgent)/)&&!has(/sosiaalipaiv|kriisi|hammaslaakaripaiv|hammaspaiv/);
  const lab=has(/(^|\b)(labra|laborator|naytteenot|verikoe|verikok|fimlab|lab|blood)/);
  const dent=has(/(^|\b)(hammas|hampa|suun|dentist|dental)/);
  const ts=has(/(^|\b)(terveysasem|terveyskesk|terkkari|laakari|sote-asem|soteasem|doctor)/);
  const nv=has(/(^|\b)(neuvola|aitiysneuvola|lastenneuvola|maternity)/)&&!has(/perheneuvola|ehkaisy/);
  const res=/(^|\b)(resepti|reseptin|prescription)/.test(qf);
  const sos=has(/(^|\b)(sosiaalipaiv|kriisipaiv|kriisi|crisis)/);
- const mh=has(/(^|\b)(mielenterv|masennu|masentu|ahdistu|paniikki|psyki|paihde|paihtei|alkoholi|huume|riippuvuu|mental|depression|anxiety)/);
+ const mh=has(/(^|\b)(mielenterv|masennu|masentu|ahdistu|paniikki|psyki|paihde|paihtei|alkoholi|viina|huume|riippuvuu|mental|depression|anxiety)/);
  if(urg)cards.push(`<div class="ans red"><h2>${T("urgT")}</h2><p>${T("urgP")}</p><div class="big">${REG.urg.phones.map(([l,n])=>big(T(l),n)).join("")}</div><p>${T("urgWhere")}</p>${S()}</div>`);
  const sym=has(SYMPTOM)&&!/poliklinik|(^|\b)poli\b/.test(qf),sev=has(SEVERE);
  if(sym||sev)cards.push(`<div class="ans${sev?" red":""}"><h2>${T(sev?"sevT":"symT")}</h2><p>${T(sev?"sevP":"symP")}</p><div class="big">${sev?big(T("l112"),"112"):""}${big(T("l116"),"116117")}</div><small>${src("https://www.omaolo.fi",T("symOmaolo"))}</small></div>`);
