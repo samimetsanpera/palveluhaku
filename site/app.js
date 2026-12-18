@@ -19,7 +19,7 @@ const SYN=[["paloasema","palokunta","pelastusasema","pelastuslaitos","brandstati
  ["perheneuvola","familjeradgivning","familjeradgivningen"],
  ["parisuhde","parisuhdeneuvonta","parisuhdeterapia","pariterapia","parisuhdeongelma","parisuhdeongelmat"],
  ["potilasasiavastaava","potilasasiamies","sosiaaliasiavastaava","valitus","muistutus","patientombud"],
- ["mielenterveys","masennus","ahdistus","psykiatria","mielenterveyspalvelut","terapia","mentalvard","psykisk","mental","depression","anxiety"],
+ ["mielenterveys","masennus","ahdistus","psykiatria","psykiatri","psykka","psikka","psyka","mielenterveyspalvelut","terapia","mentalvard","psykisk","mental","depression","anxiety"],
  ["seksitauti","seksitaudit","sukupuolitauti","sukupuolitaudit","klamydia","tippuri","kuppa","kondylooma","sti","std","konssjukdom"],
  ["paihde","paihteet","alkoholi","huumeet","paihdepalvelut","missbruk"],
  ["kotihoito","kotipalvelu","vanhus","ikaihmiset","ikaantyneet","omaishoito","hemvard"],
@@ -42,6 +42,7 @@ const SYN=[["paloasema","palokunta","pelastusasema","pelastuslaitos","brandstati
  ["hoitotarvikkeet","hoitotarvikejakelu","vardtillbehor"],
  ["sosiaalityo","sosiaalityontekija","sosiaalihuolto","aikuissosiaalityo","socialarbete"],
  ["kuljetuspalvelu","kuljetuspalvelut","taksi","fardtjanst"],
+ ["adhd","neuropsykiatria","neuropsykiatrinen","neuropsykiatri","neuropsyk"],
  ["psykologi","psykologin","psykolog"]
 ];
 const SVW=/(^|\b)(tandlakare|tandvard|halsostation|halsocentral|lakare|radgivning|blodprov|provtagning|laboratorium|jour|akut|avboka|omboka|avbest|recept|mentalvard|hemvard|vaccination|familjeradgivning|patientombud|socialjour|pargas|abo|nadendal|reso|nystad|kimito|sagu|pemar|lundo|virmo|letala|gustavs|tovsala|vemo|poytis|nousis)\b/;
@@ -156,7 +157,7 @@ const rec=n=>BYNAME[n];
 function recCard(r){if(!r)return "";const st=status(r);const up=upcoming(r);return `<div class="big">${(r.ph||[]).slice(0,2).map(p=>big(pLabel(r,p)||uName(r),p.n,r.n)).join("")}</div>${st?`<p><b>${esc(st.t)}</b></p>`:""}${up.length?`<div class="exc" role="note"><b>${T("exc")}</b><ul>${up.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}`;}
 const src=(u,t)=>`<a href="${esc(u)}" data-ev="source_click" data-unit="${esc(t)}">${esc(t)}</a>`;
 
-const SYMPTOM=/(^|\b)(sydan|sydam|rytmihair|tykytt|tykytys|huimau|verenpain|kuume|ysk|flunss|nuha|kurkkukip|korvakip|korvatuleh|vatsatau|ripul|oksen|virtsatie|pissav|selkakip|paansar|ihottum|haava|nyrjah|murtum|allergi|oire|sairastu|kipea|feber|hosta|forkyl|ont i|fever|cough|symptom)/;
+const SYMPTOM=/(^|\b)(borrelioo|borreli|punkki|puutiai|perapukam|hemorroid|sydan|sydam|rytmihair|tykytt|tykytys|huimau|verenpain|kuume|ysk|flunss|nuha|kurkkukip|korvakip|korvatuleh|vatsatau|ripul|oksen|virtsatie|pissav|selkakip|paansar|ihottum|haava|nyrjah|murtum|allergi|oire|sairastu|kipea|feber|hosta|forkyl|ont i|fever|cough|symptom)/;
 const SEVERE=/(^|\b)(rintakip|hengenahdist|hengitysvaike|tajuton|tajunn|halvaus|aivoinfarkt|sydankohtau|verenvuot|myrkyty|itsetuho|brostsmart|andnod|chest pain|unconscious)/;
 function intents(qf,here,exp){
  if(!VS)return intentsRegion(qf,here,exp);
@@ -354,7 +355,7 @@ function run(keepShown,origin){
  if(!app&&SYMPTOM.test(fold(qq))&&!R.res.length){const R2=search("terveysasema "+qq.split(/\s+/).filter(w=>!SYMPTOM.test(fold(w))).join(" "));R={...R2,cards:R.cards};}
  if(!app&&/(^|\b)(resepti|reseptin|recept|prescription)/.test(fold(qq))){const R2=search("terveysasema "+qq.replace(/\S*(resepti|recept|prescription)\S*|uusi\S*|fornya|renew\S*/gi," "));R={...R2,cards:R.cards};}
  const cards=R.cards;
- if(!R.res.length&&!cards.length&&/(kirurg|poliklinik|erikoislaak|ortoped|kardiolog|neurolog|urolog|gynekolog|onkolog|ihotau|silmataut|korvataut|lahete|specialist|surgeon)/.test(fold(qq)))cards.push(`<div class="ans"><h2>${T("spT")}</h2><p>${T("spP")}</p>${!VS&&REG.advice?`<div class="big">${big(T("advL"),REG.advice)}</div>`:""}<small>${VS?src("https://www.tyks.fi","tyks.fi"):src(REG.src[0],REG.src[1])}</small></div>`);
+ if(((!R.res.length&&!cards.length)||/(^|\b)(adhd|neuropsyk)/.test(fold(qq)))&&/(adhd|neuropsyk|kirurg|poliklinik|erikoislaak|ortoped|kardiolog|neurolog|urolog|gynekolog|onkolog|ihotau|silmataut|korvataut|lahete|specialist|surgeon)/.test(fold(qq)))cards.push(`<div class="ans"><h2>${T("spT")}</h2><p>${T("spP")}</p>${!VS&&REG.advice?`<div class="big">${big(T("advL"),REG.advice)}</div>`:""}<small>${VS?src("https://www.tyks.fi","tyks.fi"):src(REG.src[0],REG.src[1])}</small></div>`);
  const sv=SVW.test(fold(q));
  if(LANG!="fi"&&(R.res.length||cards.length))cards.unshift(`<div class="note">${T("dataNote")}</div>`);
  if(R.noneIn)cards.push(`<div class="none">${esc(T("noneIn",R.noneIn))}</div>`);
